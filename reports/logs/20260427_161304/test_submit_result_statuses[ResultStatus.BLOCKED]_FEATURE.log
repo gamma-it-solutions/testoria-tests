@@ -1,0 +1,7 @@
+2026-04-27 16:13:28,880 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Created project 'Test Project 20260427_161328' (id=108)
+2026-04-27 16:13:28,937 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Created suite 'Suite 20260427_161328' (id=94)
+2026-04-27 16:13:29,001 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Created 1 test cases in project 108
+2026-04-27 16:13:29,508 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Added 1 cases to run 44
+2026-04-27 16:13:29,509 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Created test run 'Test Run 20260427_161329' (id=44)
+2026-04-27 16:13:29,984 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Submitted 1 results with status 'blocked' for run 44
+2026-04-27 16:13:29,985 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Result submitted with status 'blocked'

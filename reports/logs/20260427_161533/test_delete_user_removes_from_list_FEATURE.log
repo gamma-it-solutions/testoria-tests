@@ -1,0 +1,2 @@
+2026-04-27 16:16:02,708 - test_delete_user_removes_from_list - INFO - Created user 'testuser_20260427_161601_857539' with role 'tester' (id=54)
+2026-04-27 16:16:03,304 - test_delete_user_removes_from_list - INFO - User 54 deleted

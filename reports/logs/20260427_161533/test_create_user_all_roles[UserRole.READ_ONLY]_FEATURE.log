@@ -1,0 +1,1 @@
+2026-04-27 16:16:06,034 - test_create_user_all_roles[UserRole.READ_ONLY] - INFO - Created user with role 'read_only' id=57

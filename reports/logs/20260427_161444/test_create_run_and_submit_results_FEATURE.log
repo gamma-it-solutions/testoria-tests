@@ -1,0 +1,9 @@
+2026-04-27 16:15:01,263 - test_create_run_and_submit_results - INFO - Created project 'Test Project 20260427_161501' (id=123)
+2026-04-27 16:15:01,328 - test_create_run_and_submit_results - INFO - Created suite 'Suite 20260427_161501' (id=105)
+2026-04-27 16:15:01,702 - test_create_run_and_submit_results - INFO - Created 3 test cases in project 123
+2026-04-27 16:15:02,777 - test_create_run_and_submit_results - INFO - Added 3 cases to run 46
+2026-04-27 16:15:02,778 - test_create_run_and_submit_results - INFO - Created test run 'Test Run 20260427_161502' (id=46)
+2026-04-27 16:15:02,786 - test_create_run_and_submit_results - INFO - Created run id=46 with 3 cases
+2026-04-27 16:15:04,004 - test_create_run_and_submit_results - INFO - Submitted 3 results with status 'passed' for run 46
+2026-04-27 16:15:04,005 - test_create_run_and_submit_results - INFO - Submitted 3 PASSED results
+2026-04-27 16:15:04,097 - test_create_run_and_submit_results - INFO - Run progress: {'passed': 3, 'failed': 0, 'blocked': 0, 'no_run': 0, 'total': 3, 'pass_rate': 1.0}

@@ -1,0 +1,3 @@
+2026-04-27 16:15:13,049 - test_create_user_with_tester_role - INFO - Created user 'testuser_20260427_161512' with role 'tester' (id=47)
+2026-04-27 16:15:13,050 - test_create_user_with_tester_role - INFO - Created tester user id=47
+2026-04-27 16:15:13,462 - test_create_user_with_tester_role - INFO - Deleted user id=47: True

@@ -1,0 +1,7 @@
+2026-04-27 16:13:27,010 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Created project 'Test Project 20260427_161326' (id=107)
+2026-04-27 16:13:27,065 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Created suite 'Suite 20260427_161327' (id=93)
+2026-04-27 16:13:27,124 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Created 1 test cases in project 107
+2026-04-27 16:13:27,585 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Added 1 cases to run 43
+2026-04-27 16:13:27,585 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Created test run 'Test Run 20260427_161327' (id=43)
+2026-04-27 16:13:28,057 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Submitted 1 results with status 'failed' for run 43
+2026-04-27 16:13:28,058 - test_submit_result_statuses[ResultStatus.FAILED] - INFO - Result submitted with status 'failed'

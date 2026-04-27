@@ -1,0 +1,6 @@
+2026-04-27 16:13:23,555 - test_close_run_changes_status - INFO - Created project 'Test Project 20260427_161323' (id=105)
+2026-04-27 16:13:23,620 - test_close_run_changes_status - INFO - Created suite 'Suite 20260427_161323' (id=91)
+2026-04-27 16:13:23,679 - test_close_run_changes_status - INFO - Created 1 test cases in project 105
+2026-04-27 16:13:24,142 - test_close_run_changes_status - INFO - Added 1 cases to run 41
+2026-04-27 16:13:24,143 - test_close_run_changes_status - INFO - Created test run 'Test Run 20260427_161324' (id=41)
+2026-04-27 16:13:24,284 - test_close_run_changes_status - INFO - Run 41 closed successfully

@@ -1,0 +1,3 @@
+2026-04-27 16:15:14,183 - test_create_user_with_admin_role - INFO - Created user 'testuser_20260427_161513' with role 'admin' (id=48)
+2026-04-27 16:15:14,184 - test_create_user_with_admin_role - INFO - Created admin user id=48
+2026-04-27 16:15:14,654 - test_create_user_with_admin_role - INFO - Deleted user id=48: True

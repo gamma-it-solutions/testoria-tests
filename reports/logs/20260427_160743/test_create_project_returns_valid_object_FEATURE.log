@@ -1,0 +1,2 @@
+2026-04-27 16:07:44,847 - test_create_project_returns_valid_object - INFO - Created project id=8
+2026-04-27 16:07:44,908 - test_create_project_returns_valid_object - INFO - Deleted project id=8

@@ -1,0 +1,2 @@
+2026-04-27 16:08:55,072 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Created project 'Test Project 20260427_160855' (id=30)
+2026-04-27 16:08:55,129 - test_submit_result_statuses[ResultStatus.BLOCKED] - INFO - Created suite 'Suite 20260427_160855' (id=32)

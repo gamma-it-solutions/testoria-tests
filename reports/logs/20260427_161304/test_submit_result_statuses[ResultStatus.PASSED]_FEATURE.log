@@ -1,0 +1,7 @@
+2026-04-27 16:13:25,126 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Created project 'Test Project 20260427_161325' (id=106)
+2026-04-27 16:13:25,183 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Created suite 'Suite 20260427_161325' (id=92)
+2026-04-27 16:13:25,241 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Created 1 test cases in project 106
+2026-04-27 16:13:25,717 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Added 1 cases to run 42
+2026-04-27 16:13:25,717 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Created test run 'Test Run 20260427_161325' (id=42)
+2026-04-27 16:13:26,190 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Submitted 1 results with status 'passed' for run 42
+2026-04-27 16:13:26,191 - test_submit_result_statuses[ResultStatus.PASSED] - INFO - Result submitted with status 'passed'
