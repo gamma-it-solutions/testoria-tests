@@ -3,5 +3,42 @@
     "id": 1,
     "name": "Default Test Project",
     "suite_id": 1
+  },
+  "project_automation": {
+    "id": 148,
+    "name": "Testoria Automation",
+    "root_suite_id": 130,
+    "suites": {
+      "auth": 131,
+      "projects": 132,
+      "test_cases": 133,
+      "test_runs": 134,
+      "reports": 135,
+      "users": 150
+    }
+  },
+  "automation_test_cases": {
+    "tests/auth/test_auth.py::TestAuth::test_login_with_valid_credentials_returns_token": 188,
+    "tests/auth/test_auth.py::TestAuth::test_login_with_invalid_credentials_fails": 189,
+    "tests/projects/test_projects.py::TestProjectsAPI::test_create_project_returns_valid_object": 190,
+    "tests/projects/test_projects.py::TestProjectsAPI::test_list_projects_returns_non_empty": 191,
+    "tests/projects/test_projects.py::TestProjectsAPI::test_get_project_by_id": 192,
+    "tests/projects/test_projects.py::TestProjectsAPI::test_update_project_name": 193,
+    "tests/projects/test_projects.py::TestProjectsAPI::test_delete_project_removes_it_from_list": 194,
+    "tests/projects/test_projects.py::TestProjectsAPI::test_create_suite_under_project": 195,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_with_steps": 196,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_list_test_cases_for_project": 197,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_update_test_case_priority": 198,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_delete_test_case": 199,
+    "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_create_run_and_submit_results": 200,
+    "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_close_run_changes_status": 201,
+    "tests/reports/test_reports.py::TestReportsAPI::test_get_project_dashboard": 202,
+    "tests/reports/test_reports.py::TestReportsAPI::test_get_run_report_after_results_submitted": 203,
+    "tests/reports/test_reports.py::TestReportsAPI::test_get_project_metrics": 204,
+    "tests/reports/test_reports.py::TestReportsAPI::test_custom_report_returns_results": 205,
+    "tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal": 225,
+    "tests/projects/test_projects.py::TestProjectsUI::test_create_project_via_ui": 226,
+    "tests/test_runs/test_test_runs.py::TestTestRunsUI::test_create_test_run_via_ui_wizard": 227,
+    "tests/reports/test_reports.py::TestReportsUI::test_reports_page_loads_with_export_buttons": 228
   }
 }

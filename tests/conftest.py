@@ -2,13 +2,15 @@ import logging
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Iterator, Tuple
+from typing import Any, Callable, Iterator, Optional, Tuple
 
 import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
 
 from api_core.api_facade import ApiFacade
+from api_core.Objects.Builder.test_run_builder import TestRunBuilder
+from api_core.Objects.General.test_run import TestResult
 from api_core.Objects.General.user import AuthUser
 from data.StaticData import StaticData
 from ui_core.Pages.BasePage import BasePage
@@ -17,6 +19,10 @@ from utils.path_utils import get_project_directory
 load_dotenv()
 
 _run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+# Shared state for the Testoria live reporter.
+# Populated by the testoria_run session fixture; consumed by pytest_runtest_logreport.
+_reporter: dict = {}
 
 
 def pytest_addoption(parser):
@@ -27,10 +33,10 @@ def pytest_addoption(parser):
 class Users:
     def __init__(self, site: str) -> None:
         self.admin_user = AuthUser(
-            username=os.getenv(f"{site}_ADMIN_USERNAME", "admin"),
-            password=os.getenv(f"{site}_ADMIN_PASSWORD", "Admin123"),
+            username=os.getenv(f"{site}_ADMIN_USERNAME"),
+            password=os.getenv(f"{site}_ADMIN_PASSWORD"),
         )
-        self.default_password = os.getenv("DEFAULT_PASSWORD", "Testing_123!")
+        self.default_password = os.getenv("DEFAULT_PASSWORD")
 
 
 @pytest.fixture(scope="session")
@@ -41,8 +47,8 @@ def project_root() -> Path:
 @pytest.fixture(scope="session", autouse=True)
 def setup(project_root: Path) -> Iterator[Tuple[Users, str, ApiFacade, Any]]:
     site = os.getenv("ACTUAL_SITE", "FEATURE").upper()
-    link = os.getenv(f"{site}_LINK", "https://testoria.gammait.net")
-    api_link = os.getenv(f"{site}_API_LINK", "https://api.testoria.gammait.net")
+    link = os.getenv(f"{site}_LINK")
+    api_link = os.getenv(f"{site}_API_LINK")
 
     users = Users(site)
     ff_client = ApiFacade(base_url=api_link)
@@ -63,7 +69,7 @@ def browser(request: Any) -> Iterator[Any]:
         try:
             yield br
         finally:
-            _save_failure_screenshot(br, request)
+            _save_final_screenshot(br, request)
             try:
                 page_obj = BasePage(br)
                 page_obj.get_current_page().close()
@@ -72,16 +78,22 @@ def browser(request: Any) -> Iterator[Any]:
             br.close()
 
 
-def _save_failure_screenshot(browser: Any, request: Any) -> None:
-    if request.node.rep_call.failed if hasattr(request.node, "rep_call") else False:
-        try:
-            folder = get_project_directory("reports") / "screenshots" / _run_id
-            folder.mkdir(parents=True, exist_ok=True)
-            path = folder / f"{request.node.name}.png"
-            page = browser.contexts[0].pages[0]
-            page.screenshot(path=str(path), full_page=True)
-        except Exception:
-            pass
+def _save_final_screenshot(browser: Any, request: Any) -> None:
+    """Always capture the browser state at the end of the test and upload to Testoria."""
+    try:
+        folder = get_project_directory("reports") / "screenshots" / _run_id
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{request.node.name}.png"
+        page = browser.contexts[0].pages[0]
+        page.screenshot(path=str(path), full_page=True)
+
+        # call phase has already fired, so result_id is available now
+        ff_client = _reporter.get("ff_client")
+        result_id = _reporter.get("result_ids", {}).get(request.node.nodeid)
+        if ff_client and result_id:
+            ff_client.test_runs.upload_attachment(result_id, str(path))
+    except Exception:
+        pass
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
@@ -110,3 +122,102 @@ def logger(request: Any) -> Iterator[Tuple[logging.Logger, Callable]]:
     yield log, log_info
     handler.close()
     log.removeHandler(handler)
+
+
+# ---------------------------------------------------------------------------
+# Testoria live reporter
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="session", autouse=True)
+def testoria_run(setup: Any) -> Iterator[Optional[int]]:
+    """
+    Creates a Testoria test run at the start of the session, attaches all
+    known automation test cases, and closes the run when the session ends.
+    Results are submitted in real time by pytest_runtest_logreport below.
+    """
+    users, link, ff_client, static_data = setup
+
+    automation = static_data.get("project_automation")
+    project_id: Optional[int] = automation.get("id") if automation else None
+    case_map: dict = static_data.automation_test_cases
+
+    if not project_id or not case_map:
+        yield None
+        return
+
+    site = os.getenv("ACTUAL_SITE", "FEATURE").upper()
+    run_name = f"Automation Run {datetime.now().strftime('%Y-%m-%d %H:%M')} [{site}]"
+
+    run = (
+        TestRunBuilder()
+        .with_name(run_name)
+        .with_environment(site)
+        .build()
+    )
+    created = ff_client.test_runs.create_run(project_id, run)
+    if not created:
+        yield None
+        return
+
+    ff_client.test_runs.set_run_cases(created.id, list(case_map.values()))
+
+    _reporter["ff_client"] = ff_client
+    _reporter["run_id"] = created.id
+    _reporter["case_map"] = case_map
+
+    yield created.id
+
+    ff_client.test_runs.close_run(created.id)
+    _reporter.clear()
+
+
+def _capture_log(report: Any) -> str:
+    """Extract the 'Captured log call' section from a report."""
+    for title, content in getattr(report, "sections", []):
+        if "log call" in title.lower():
+            return content.strip()
+    return ""
+
+
+def _build_comment(report: Any) -> str:
+    """Build a comment combining log output and (for failures) the traceback."""
+    log = _capture_log(report)
+    if report.failed and report.longrepr:
+        tb = str(report.longrepr).strip()
+        parts = [p for p in (log, "--- Error ---", tb) if p]
+        return "\n".join(parts)[:1500]
+    return log[:1000]
+
+
+def pytest_runtest_logreport(report: Any) -> None:
+    """Submit a test result to the active Testoria run after each test call."""
+    if report.when != "call":
+        return
+
+    ff_client = _reporter.get("ff_client")
+    run_id = _reporter.get("run_id")
+    case_map = _reporter.get("case_map", {})
+
+    if not ff_client or not run_id:
+        return
+
+    tc_id: Optional[int] = case_map.get(report.nodeid)
+    if not tc_id:
+        return
+
+    if report.passed:
+        status = "passed"
+    elif report.failed:
+        status = "failed"
+    else:
+        status = "skipped"
+
+    comment = _build_comment(report)
+
+    result = TestResult(test_case_id=tc_id, status=status, comment=comment)
+    try:
+        submitted = ff_client.test_runs.submit_result(run_id, result)
+        if submitted and submitted.id:
+            _reporter.setdefault("result_ids", {})[report.nodeid] = submitted.id
+    except Exception:
+        pass

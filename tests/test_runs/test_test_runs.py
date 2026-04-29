@@ -78,19 +78,45 @@ class TestTestRunsAPI:
 
 class TestTestRunsUI:
     def test_create_test_run_via_ui_wizard(self, setup: Any, browser: Any, logger: Any) -> None:
+        import re
         from ui_core.Actions.BaseActions import BaseActions
         from ui_core.Actions.TestRunActions import TestRunActions
 
         log, log_info = unpack_logger(logger)
         users, link, ff_client, static_data = setup_test_context(setup)
 
+        run_name = "UI Smoke Run"
+
+        log_info(log, f"Login user: {users.admin_user.username} | Base URL: {link}")
+
         dashboard = BaseActions.login(browser, users.admin_user, link)
+        log_info(log, f"Action: Logged in | URL: {browser.contexts[0].pages[0].url}")
+
         runs_page = BaseActions.navigate_to_test_runs(dashboard)
+        log_info(log, f"Action: Navigated to Test Runs page | URL: {browser.contexts[0].pages[0].url}")
 
         create_page = TestRunActions.open_create_run(runs_page)
-        TestRunActions.fill_basic_info(create_page, name="UI Smoke Run", environment="staging", build="v1.0.0")
+        log_info(log, "Action: Opened Create Test Run wizard")
+
+        TestRunActions.fill_basic_info(create_page, name=run_name, environment="staging", build="v1.0.0")
+        log_info(log, f"Action: Filled basic info | name={run_name!r} environment='staging' build='v1.0.0'")
+
         TestRunActions.proceed_to_select_cases(create_page)
+        log_info(log, "Action: Proceeded to case selection step")
+
         TestRunActions.skip_case_selection(create_page)
+        log_info(log, "Action: Skipped case selection")
+
         TestRunActions.submit_create_run(create_page)
 
-        log_info(log, "Test run created via UI wizard")
+        current_url = browser.contexts[0].pages[0].url
+        log_info(log, f"Action: Submitted run | URL: {current_url}")
+
+        run_id_match = re.search(r'/test-runs/(\d+)', current_url)
+        if run_id_match:
+            log_info(log, f"Created run | id={run_id_match.group(1)} name={run_name!r}")
+        else:
+            all_runs = ff_client.test_runs.list_runs(project_id=static_data.project_id)
+            created_run = next((r for r in all_runs if r.name == run_name), None)
+            if created_run:
+                log_info(log, f"Created run | id={created_run.id} name={created_run.name!r}")

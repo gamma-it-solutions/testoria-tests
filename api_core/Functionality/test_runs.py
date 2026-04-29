@@ -1,3 +1,4 @@
+import os
 from typing import Optional, List
 from api_core.api_client import ApiClient
 from api_core.Objects.General.test_run import TestRun, TestResult
@@ -85,3 +86,14 @@ class TestRuns:
     def get_result_history(self, result_id: int) -> List[dict]:
         resp = self.api_client.send_get(f"{self.base_url}/api/v1/test-results/{result_id}/history")
         return resp.json() if resp and resp.status_code == 200 else []
+
+    def upload_attachment(self, result_id: int, file_path: str) -> bool:
+        # Strip Content-Type so requests can set multipart/form-data boundary automatically
+        headers = {k: v for k, v in self.api_client.headers.items() if k.lower() != "content-type"}
+        with open(file_path, "rb") as f:
+            resp = self.api_client._session.post(
+                f"{self.base_url}/api/v1/test-results/{result_id}/attachments",
+                files={"file": (os.path.basename(file_path), f, "image/png")},
+                headers=headers,
+            )
+        return resp is not None and resp.status_code in (200, 201)

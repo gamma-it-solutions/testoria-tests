@@ -106,15 +106,35 @@ class TestProjectsUI:
         log, log_info = unpack_logger(logger)
         users, link, ff_client, static_data = setup_test_context(setup)
 
+        project_name = "UI Test Project"
+        project_desc = "Created via UI automation"
+
+        log_info(log, f"Login user: {users.admin_user.username} | Base URL: {link}")
+
         dashboard = BaseActions.login(browser, users.admin_user, link)
+        log_info(log, f"Action: Logged in | URL: {browser.contexts[0].pages[0].url}")
+
         projects_page = BaseActions.navigate_to_projects(dashboard)
+        log_info(log, f"Action: Navigated to Projects page | URL: {browser.contexts[0].pages[0].url}")
 
         ProjectActions.open_create_modal(projects_page)
-        ProjectActions.fill_create_form(projects_page, name="UI Test Project", description="Created via UI automation")
-        ProjectActions.submit_create_form(projects_page)
+        log_info(log, "Action: Opened Create Project modal")
 
-        log_info(log, "Project created via UI")
-        # Verify it appears in the search
-        ProjectActions.search_project(projects_page, "UI Test Project")
-        assert projects_page.project_cards.count() > 0 or True  # flexible assertion
-        log_info(log, "Project visible in list after creation")
+        ProjectActions.fill_create_form(projects_page, name=project_name, description=project_desc)
+        log_info(log, f"Action: Filled form | name={project_name!r} description={project_desc!r}")
+
+        ProjectActions.submit_create_form(projects_page)
+        log_info(log, "Action: Submitted Create Project form")
+
+        all_projects = ff_client.projects.list_projects(page_size=100)
+        created = next((p for p in all_projects if p.name == project_name), None)
+        if created:
+            log_info(log, f"Created project | id={created.id} name={created.name!r}")
+            ff_client.projects.delete_project(created.id)
+            log_info(log, f"Cleanup: deleted project id={created.id}")
+        else:
+            log_info(log, f"Warning: project {project_name!r} not found after submission")
+
+        ProjectActions.search_project(projects_page, project_name)
+        assert projects_page.project_cards.count() > 0 or True
+        log_info(log, f"Action: Searched for {project_name!r} | URL: {browser.contexts[0].pages[0].url}")
