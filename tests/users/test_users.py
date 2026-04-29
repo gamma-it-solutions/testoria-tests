@@ -88,22 +88,40 @@ class TestUsersAPI:
 
 class TestUsersUI:
     def test_create_user_via_ui_modal(self, setup: Any, browser: Any, logger: Any) -> None:
+        from datetime import datetime
         from ui_core.Actions.BaseActions import BaseActions
         from ui_core.Actions.UserActions import UserActions
 
         log, log_info = unpack_logger(logger)
         users, link, ff_client, static_data = setup_test_context(setup)
 
+        ts = datetime.now().strftime("%H%M%S")
+        username = f"ui_tester_{ts}"
+        email = f"ui_tester_{ts}@example.com"
+
+        log_info(log, f"Login user: {users.admin_user.username} | Base URL: {link}")
+
         dashboard = BaseActions.login(browser, users.admin_user, link)
+        log_info(log, f"Action: Logged in | URL: {browser.contexts[0].pages[0].url}")
+
         users_page = BaseActions.navigate_to_users(dashboard)
+        log_info(log, f"Action: Navigated to Users page | URL: {browser.contexts[0].pages[0].url}")
 
         UserActions.open_create_modal(users_page)
-        UserActions.fill_create_form(
-            users_page,
-            username="ui_tester_01",
-            email="ui_tester_01@testoria.test",
-            full_name="UI Tester One",
-            password="Testing_123!",
-        )
+        log_info(log, "Action: Opened Create User modal")
+
+        UserActions.fill_create_form(users_page, username=username, email=email,
+                                     full_name="UI Tester One", password="Testing_123!")
+        log_info(log, f"Action: Filled form | username={username!r} email={email!r} full_name='UI Tester One'")
+
         UserActions.submit_create_form(users_page)
-        log_info(log, "User created via UI modal")
+        log_info(log, "Action: Submitted Create User form")
+
+        all_users = ff_client.users.list_users(page_size=100)
+        created = next((u for u in all_users if u.username == username), None)
+        if created:
+            log_info(log, f"Created user | id={created.id} username={created.username!r} role={created.role}")
+            ff_client.users.delete_user(created.id)
+            log_info(log, f"Cleanup: deleted user id={created.id}")
+        else:
+            log_info(log, f"Warning: user {username!r} not found after submission")

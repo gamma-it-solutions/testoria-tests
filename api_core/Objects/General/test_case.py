@@ -24,7 +24,7 @@ class TestCase:
     preconditions: str = ""
     steps: List[TestStep] = field(default_factory=list)
     priority: str = "medium"
-    type: str = "functional"
+    type: str = "manual"
     status: str = "active"
     tags: List[str] = field(default_factory=list)
     automation_id: Optional[str] = None

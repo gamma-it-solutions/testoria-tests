@@ -71,9 +71,19 @@ class TestReportsUI:
         log, log_info = unpack_logger(logger)
         users, link, ff_client, static_data = setup_test_context(setup)
 
-        dashboard = BaseActions.login(browser, users.admin_user, link)
-        reports_page = BaseActions.navigate_to_reports(dashboard)
+        log_info(log, f"Login user: {users.admin_user.username} | Base URL: {link}")
 
-        assert reports_page.export_pdf_btn.is_visible
-        assert reports_page.export_excel_btn.is_visible
+        dashboard = BaseActions.login(browser, users.admin_user, link)
+        log_info(log, f"Action: Logged in | URL: {browser.contexts[0].pages[0].url}")
+
+        reports_page = BaseActions.navigate_to_reports(dashboard)
+        log_info(log, f"Action: Navigated to Reports page | URL: {browser.contexts[0].pages[0].url}")
+
+        pdf_visible = reports_page.export_pdf_btn.is_visible
+        excel_visible = reports_page.export_excel_btn.is_visible
+        log_info(log, f"Action: Checked Export PDF button | visible={pdf_visible}")
+        log_info(log, f"Action: Checked Export Excel button | visible={excel_visible}")
+
+        assert pdf_visible
+        assert excel_visible
         log_info(log, "Reports page loaded with Export PDF and Export Excel buttons visible")

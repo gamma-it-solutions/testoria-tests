@@ -15,13 +15,16 @@ class TestAuth:
         log_info(log, f"Authenticated as: {me.get('username')}")
 
     def test_login_with_invalid_credentials_fails(self, setup: Any, logger: Any) -> None:
+        import os
         from api_core.api_facade import ApiFacade
         from api_core.Objects.General.user import AuthUser
 
         log, log_info = unpack_logger(logger)
         _, link, ff_client, _ = setup_test_context(setup)
 
-        bad_client = ApiFacade(base_url="https://api.testoria.gammait.net")
+        site = os.getenv("ACTUAL_SITE", "FEATURE").upper()
+        api_link = os.getenv(f"{site}_API_LINK")
+        bad_client = ApiFacade(base_url=api_link)
         bad_user = AuthUser(username="wrong_user", password="wrong_password")
 
         with pytest.raises(Exception):
