@@ -1,0 +1,2 @@
+2026-04-28 16:28:49,436 - test_create_project_via_ui - INFO - Project created via UI
+2026-04-28 16:28:49,519 - test_create_project_via_ui - INFO - Project visible in list after creation

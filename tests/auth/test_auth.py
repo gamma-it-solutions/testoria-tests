@@ -3,6 +3,7 @@ import pytest
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
 class TestAuth:
     def test_login_with_valid_credentials_returns_token(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)

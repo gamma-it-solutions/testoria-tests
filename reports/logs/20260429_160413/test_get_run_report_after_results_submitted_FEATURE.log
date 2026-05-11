@@ -1,0 +1,7 @@
+2026-04-29 16:04:15,511 - test_get_run_report_after_results_submitted - INFO - Created project 'Test Project 20260429_160415' (id=196)
+2026-04-29 16:04:15,582 - test_get_run_report_after_results_submitted - INFO - Created suite 'Suite 20260429_160415' (id=171)
+2026-04-29 16:04:15,712 - test_get_run_report_after_results_submitted - INFO - Created 2 test cases in project 196
+2026-04-29 16:04:16,176 - test_get_run_report_after_results_submitted - INFO - Added 2 cases to run 100
+2026-04-29 16:04:16,176 - test_get_run_report_after_results_submitted - INFO - Created test run 'Test Run 20260429_160416' (id=100)
+2026-04-29 16:04:16,747 - test_get_run_report_after_results_submitted - INFO - Submitted 2 results with status 'passed' for run 100
+2026-04-29 16:04:16,813 - test_get_run_report_after_results_submitted - INFO - Run report keys: ['run_id', 'run_name', 'run_status', 'project_id', 'created_at', 'completed_at', 'passed', 'failed', 'blocked', 'no_run', 'total', 'pass_rate', 'cases']

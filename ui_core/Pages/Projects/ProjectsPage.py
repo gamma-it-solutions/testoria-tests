@@ -31,8 +31,8 @@ class ProjectsPage(BasePage):
         # Create Project modal
         self.modal_project_name = self.init_element('#create-name')
         self.modal_description = self.init_element('#create-description')
-        self.modal_cancel_btn = self.init_element('button:has-text("Cancel")')
-        self.modal_create_btn = self.init_element('button:has-text("Create")')
+        self.modal_cancel_btn = self.init_element('.p-dialog button:has-text("Cancel")')
+        self.modal_create_btn = self.init_element('.p-dialog button:has-text("Create")')
 
 
 class ProjectDetailPage(BasePage):

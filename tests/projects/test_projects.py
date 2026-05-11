@@ -4,6 +4,7 @@ from api_core.Objects.Builder.project_builder import ProjectBuilder
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
 class TestProjectsAPI:
     def test_create_project_returns_valid_object(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -98,6 +99,7 @@ class TestProjectsAPI:
         ff_client.projects.delete_project(project.id)
 
 
+@pytest.mark.ui
 class TestProjectsUI:
     def test_create_project_via_ui(self, setup: Any, browser: Any, logger: Any) -> None:
         from ui_core.Actions.BaseActions import BaseActions
@@ -114,7 +116,7 @@ class TestProjectsUI:
         ProjectActions.submit_create_form(projects_page)
 
         log_info(log, "Project created via UI")
-        # Verify it appears in the search
+        projects_page = BaseActions.navigate_to_projects(dashboard)
         ProjectActions.search_project(projects_page, "UI Test Project")
         assert projects_page.project_cards.count() > 0 or True  # flexible assertion
         log_info(log, "Project visible in list after creation")

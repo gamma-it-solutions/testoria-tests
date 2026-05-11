@@ -6,6 +6,7 @@ from api_core.Objects.Builder.user_builder import UserBuilder
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
 class TestUsersAPI:
     def test_create_user_with_tester_role(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -86,6 +87,7 @@ class TestUsersAPI:
         ff_client.users.delete_user(created.id)
 
 
+@pytest.mark.ui
 class TestUsersUI:
     def test_create_user_via_ui_modal(self, setup: Any, browser: Any, logger: Any) -> None:
         from ui_core.Actions.BaseActions import BaseActions

@@ -5,6 +5,7 @@ from api_core.test_run_data_provider import TestRunDataProvider
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
 class TestTestRunsAPI:
     def test_create_run_and_submit_results(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -76,6 +77,7 @@ class TestTestRunsAPI:
         ff_client.projects.delete_project(project.id)
 
 
+@pytest.mark.ui
 class TestTestRunsUI:
     def test_create_test_run_via_ui_wizard(self, setup: Any, browser: Any, logger: Any) -> None:
         from ui_core.Actions.BaseActions import BaseActions

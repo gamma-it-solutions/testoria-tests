@@ -1,0 +1,1 @@
+2026-04-29 14:36:37,543 - test_get_project_dashboard - INFO - Dashboard data: ['total_test_cases', 'total_test_runs', 'total_test_suites', 'pass_rate', 'active_runs', 'recent_runs', 'result_distribution']
