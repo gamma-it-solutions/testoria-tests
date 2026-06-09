@@ -9,9 +9,13 @@ Provides shared fixtures for Playwright E2E tests including:
 
 import pytest
 import os
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page
 from dotenv import load_dotenv
+
+# Add current directory to path so pages module can be imported
+sys.path.insert(0, str(Path(__file__).parent))
 
 # Load environment variables
 load_dotenv()
