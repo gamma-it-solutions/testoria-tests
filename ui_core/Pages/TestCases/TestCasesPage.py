@@ -26,3 +26,16 @@ class TestCasesPage(BasePage):
 
         # Test case rows
         self.test_case_rows = self.init_element('[class*="test-case-row"], tbody tr')
+
+        # Import
+        self.import_btn = self.init_element('button:has-text("Import")')
+        self.import_file_input = self.init_element('input[type="file"]')
+        self.import_confirm_btn = self.init_element(
+            '[role="dialog"] button:has-text("Import"), '
+            '[class*="modal"] button:has-text("Import"), '
+            '[class*="modal"] button[type="submit"]'
+        )
+        self.import_success_notification = self.init_element('[class*="success"], [role="alert"]')
+
+        # Export
+        self.export_btn = self.init_element('button:has-text("Export")')

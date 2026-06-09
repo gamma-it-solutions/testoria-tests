@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Import TC - Login with valid credentials",
+    "description": "Verify login works with correct credentials",
+    "preconditions": "User account exists in the system",
+    "priority": "high",
+    "type": "manual",
+    "status": "active",
+    "tags": ["smoke", "auth"],
+    "steps": [
+      {"step": "Navigate to /login", "expected": "Login page is displayed"},
+      {"step": "Enter valid username and password", "expected": "User is authenticated and redirected to dashboard"}
+    ]
+  },
+  {
+    "title": "Import TC - Login with invalid credentials",
+    "description": "Verify login fails with wrong credentials",
+    "preconditions": "User account exists in the system",
+    "priority": "medium",
+    "type": "manual",
+    "status": "active",
+    "tags": ["auth"],
+    "steps": [
+      {"step": "Navigate to /login", "expected": "Login page is displayed"},
+      {"step": "Enter invalid username or password", "expected": "Error message is displayed"}
+    ]
+  },
+  {
+    "title": "Import TC - Create a new project",
+    "description": "Verify a new project can be created",
+    "preconditions": "Admin user is logged in",
+    "priority": "critical",
+    "type": "manual",
+    "status": "active",
+    "tags": ["projects"],
+    "steps": [
+      {"step": "Click Create Project button", "expected": "Create project modal opens"},
+      {"step": "Fill in project name and description", "expected": "Fields are populated"},
+      {"step": "Click Submit", "expected": "Project is created and appears in list"}
+    ]
+  }
+]

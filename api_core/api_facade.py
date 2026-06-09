@@ -6,6 +6,7 @@ from api_core.Functionality.projects import Projects
 from api_core.Functionality.test_cases import TestCases
 from api_core.Functionality.test_runs import TestRuns
 from api_core.Functionality.reports import Reports
+from api_core.Functionality.milestones import Milestones
 from api_core.Objects.General.user import AuthUser
 
 
@@ -19,6 +20,7 @@ class ApiFacade:
         self.test_cases = TestCases(self.base_url, self.api_client)
         self.test_runs = TestRuns(self.base_url, self.api_client)
         self.reports = Reports(self.base_url, self.api_client)
+        self.milestones = Milestones(self.base_url, self.api_client)
 
     def login(self, user: AuthUser) -> bool:
         try:

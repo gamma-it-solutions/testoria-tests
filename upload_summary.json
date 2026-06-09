@@ -1,0 +1,736 @@
+{
+  "total_extracted": 25,
+  "total_uploaded": 25,
+  "project_id": 2,
+  "suite_id": 2,
+  "test_cases": {
+    "TC-001": {
+      "id": "TC-001",
+      "title": "TC-001",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [],
+      "description": ""
+    },
+    "TC-002": {
+      "id": "TC-002",
+      "title": "TC-002",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [],
+      "description": ""
+    },
+    "TC-003": {
+      "id": "TC-003",
+      "title": "TC-003",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Войти как Administrator: admin@loial.md / Loads панель Administratorа",
+          "expected": "admin1234"
+        },
+        {
+          "step": "Navigate в Пользователи → Ожидающие (или Displays List ожидающих",
+          "expected": "Регистрации) пользователей"
+        },
+        {
+          "step": "Найти тестового пользователя из предыдущего Строка пользователя видна со Statusом",
+          "expected": "ТК «Ожидает»"
+        },
+        {
+          "step": "Click кнопку «Одобрить» / «Подтвердить» Появляется Dialog подтверждения",
+          "expected": "для этого пользователя"
+        },
+        {
+          "step": "Подтвердить действие Status пользователя меняется на «Active» /",
+          "expected": "«AppROved»"
+        },
+        {
+          "step": "Выйти из аккаунта Administratorа Logout выполнен успешно",
+          "expected": ""
+        },
+        {
+          "step": "Войти как AppROvedный тестовый User Login успешен; доступен Catalog / Dashboard",
+          "expected": "пользователя"
+        }
+      ],
+      "description": ""
+    },
+    "TC-004": {
+      "id": "TC-004",
+      "title": "TC-004",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Navigate на https://loial-b2b.gammait.net/ Loads страница Loginа",
+          "expected": ""
+        },
+        {
+          "step": "ENter Email: mariamakidon@mailinator.com Field принимает ввод",
+          "expected": ""
+        },
+        {
+          "step": "ENter Password: Testing123 Field пароля скрыто",
+          "expected": ""
+        },
+        {
+          "step": "Click «Войти» Login выполнен успешно",
+          "expected": ""
+        },
+        {
+          "step": "Verify перенаправление на Dashboard или Loads Catalog / главная с именем",
+          "expected": "Catalog пользователя"
+        },
+        {
+          "step": "ENsure, что в меню навигации Все пункты меню присутствуют",
+          "expected": "отображаются Userские опции"
+        }
+      ],
+      "description": ""
+    },
+    "TC-005": {
+      "id": "TC-005",
+      "title": "TC-005",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Navigate на https://loial-b2b.gammait.net/ Loads страница Loginа",
+          "expected": ""
+        },
+        {
+          "step": "ENter учётные данные Rejectedного Поля принимают ввод",
+          "expected": "пользователя"
+        },
+        {
+          "step": "Click «Войти» / «Sign In» Login заблокирован",
+          "expected": ""
+        },
+        {
+          "step": "Verify отображение сообщения об ошибке Message указывает на то, что аккаунт",
+          "expected": "Rejected"
+        },
+        {
+          "step": "ENsure, что защищённые маршруты Переход на /catalog или /dashboard",
+          "expected": "недоступны перенаправляет на страницу Loginа"
+        }
+      ],
+      "description": ""
+    },
+    "TC-006": {
+      "id": "TC-006",
+      "title": "Login как Rejectedный User",
+      "priority": "medium",
+      "preconditions": "Существует аккаунт пользователя со Statusом «Rejected» (из",
+      "steps": [],
+      "description": ""
+    },
+    "TC-007": {
+      "id": "TC-007",
+      "title": "Login как AppROvedный User",
+      "priority": "medium",
+      "preconditions": "User mariamakidon@mailinator.com AppROved (или User, AppROvedный в",
+      "steps": [],
+      "description": ""
+    },
+    "TC-008": {
+      "id": "TC-008",
+      "title": "Password Reset High User",
+      "priority": "medium",
+      "preconditions": "User mariamakidon@mailinator.com существует и AppROved.",
+      "steps": [
+        {
+          "step": "Navigate на https://loial-b2b.gammait.net/ Loads страница Loginа",
+          "expected": ""
+        },
+        {
+          "step": "Click ссылку «Забыли Password?» OpENs страница / модальное окно сброса",
+          "expected": "пароля"
+        },
+        {
+          "step": "ENter Email: mariamakidon@mailinator.com Field принимает ввод",
+          "expected": ""
+        },
+        {
+          "step": "Click «Submit ссылку» / «Подтвердить» Message об Successе: «Письмо для сброса",
+          "expected": "пароля отправлено»"
+        },
+        {
+          "step": "Открыть https://www.mailinator.com/v4/public/inb Ящик Loads",
+          "expected": "oxes.jsp?to=mariamakidon"
+        },
+        {
+          "step": "Открыть письмо для сброса пароля Письмо содержит ссылку для сброса",
+          "expected": ""
+        },
+        {
+          "step": "Click на ссылку для сброса В браузере OpENs Form сброса пароля",
+          "expected": ""
+        },
+        {
+          "step": "ENter новый Password Testing123 и Поля принимают ввод; пароли совпадают",
+          "expected": "подтверждение"
+        },
+        {
+          "step": "Submit новый Password Message об Successе: «Password успешно",
+          "expected": "обновлён»"
+        },
+        {
+          "step": "Войти с новым паролем Login выполнен успешно",
+          "expected": ""
+        }
+      ],
+      "description": ""
+    },
+    "TC-009": {
+      "id": "TC-009",
+      "title": "Adding инFormции о",
+      "priority": "medium",
+      "preconditions": "Выполнен Login как AppROvedный User (mariamakidon@mailinator.com / Testing123).",
+      "steps": [
+        {
+          "step": "Navigate в PROfile / Settings аккаунта Loads страница профиля с текущими",
+          "expected": "данными"
+        },
+        {
+          "step": "Click «Edit PROfile» или OpENs Form редактирования с",
+          "expected": "аналогичную кнопку предзаполненными полями"
+        },
+        {
+          "step": "Обновить First Name на Maria Field обновлено",
+          "expected": ""
+        },
+        {
+          "step": "Обновить Фамилию на Makidon Field обновлено",
+          "expected": ""
+        },
+        {
+          "step": "Обновить Название компании (например, Test Field обновлено",
+          "expected": "Company SRL)"
+        },
+        {
+          "step": "Обновить Phone (например, +37369123456) Field принимает Formтированный номер",
+          "expected": ""
+        },
+        {
+          "step": "Загрузить аватар профиля (опционально, если Image Loads и Displays",
+          "expected": "Field существует)"
+        },
+        {
+          "step": "Click «Save» / «Обновить» Изменения сохранены; Displays",
+          "expected": "Notification об Successе"
+        },
+        {
+          "step": "Reload страницу Все обновлённые данные сохранены корректно",
+          "expected": ""
+        }
+      ],
+      "description": ""
+    },
+    "TC-010": {
+      "id": "TC-010",
+      "title": "Search PROductа как",
+      "priority": "medium",
+      "preconditions": "Выполнен Login как AppROvedный User. В Catalogе есть PROductы.",
+      "steps": [
+        {
+          "step": "Navigate в Catalog PROductов / на главную Catalog Loads с видимыми PROductами",
+          "expected": "страницу"
+        },
+        {
+          "step": "Найти строку Searchа Field Searchа Displays в верхней части",
+          "expected": "страницы"
+        },
+        {
+          "step": "ENter название PROductа (например, шампунь В выпадающем списке могут появиться",
+          "expected": "или shampoo) подсказки"
+        },
+        {
+          "step": "Click ENter или кнопку Searchа Loads страница результатов Searchа",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что результаты соответствуют Отображаются PROductы, связанные с Searchовым",
+          "expected": "запросу запросом"
+        },
+        {
+          "step": "Выполнить Search по названию Brandа Результаты отFilterованы по PROductам ROnney",
+          "expected": "(например, ROnney)"
+        },
+        {
+          "step": "Выполнить Search несуществующего PROductа Displays Message «PROductы не найдены»",
+          "expected": "(например, xyznonexistENt123)"
+        },
+        {
+          "step": "Очистить строку Searchа Снова показываются все PROductы / Catalog по",
+          "expected": "умолчанию"
+        }
+      ],
+      "description": ""
+    },
+    "TC-011": {
+      "id": "TC-011",
+      "title": "Переключение Languageов (RU / RO / EN) Medium Любой",
+      "priority": "medium",
+      "preconditions": "User авторизован или находится на публичной странице https://loial-b2b.gammait.net/.",
+      "steps": [
+        {
+          "step": "Navigate на платформу Loads Language по умолчанию (например, RU)",
+          "expected": ""
+        },
+        {
+          "step": "Найти переключатель Languageа (Icon флага или Видны варианты Languageов: RU, RO, EN",
+          "expected": "выпадающий List)"
+        },
+        {
+          "step": "Click «RO» Содержимое страницы переключается на",
+          "expected": "румынский"
+        },
+        {
+          "step": "ENsure, что пункты меню, подписи кнопок Текст интерфейса на RO",
+          "expected": "на румынском"
+        },
+        {
+          "step": "Click «EN» Содержимое переключается на английский",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что текст интерфейса на Все подписи, кнопки, заголовки на EN",
+          "expected": "английском"
+        },
+        {
+          "step": "Click «RU» Содержимое переключается на русский",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что текст интерфейса на русском Все подписи, кнопки, заголовки на RU",
+          "expected": ""
+        },
+        {
+          "step": "Reload страницу после переключения Languageовые Settings сохранились",
+          "expected": "на RO"
+        }
+      ],
+      "description": ""
+    },
+    "TC-012": {
+      "id": "TC-012",
+      "title": "TC-012",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Navigate на страницу корзины Отображаются PROductы в корзине",
+          "expected": ""
+        },
+        {
+          "step": "Найти элементы управления Quantityм (+/- Элементы управления видны",
+          "expected": "кнопки или Field ввода)"
+        },
+        {
+          "step": "Click «+» (увеличить) Quantity увеличивается до 2; сумма по строке",
+          "expected": "обновляется"
+        },
+        {
+          "step": "Снова Click «+» Quantity увеличивается до 3; итог",
+          "expected": "пересчитывается"
+        },
+        {
+          "step": "Click «-» (уменьшить) Quantity уменьшается до 2; итог",
+          "expected": "пересчитывается"
+        },
+        {
+          "step": "Вручную ENter 5 в Field количества (если Quantity обновляется до 5; итог",
+          "expected": "редактируемо) пересчитывается"
+        },
+        {
+          "step": "Попытаться установить Quantity 0 с Quantity останавливается на 1 или",
+          "expected": "помощью «-» появляется запрос на Deletion"
+        },
+        {
+          "step": "Попытаться ENter отрицательное значение Ввод отклоняется или появляется запрос на",
+          "expected": "или 0 вручную Deletion"
+        }
+      ],
+      "description": ""
+    },
+    "TC-013": {
+      "id": "TC-013",
+      "title": "Увеличение / уменьшение количества",
+      "priority": "medium",
+      "preconditions": "Выполнен Login как AppROvedный User. В корзине есть хотя бы 1 PROduct (из",
+      "steps": [],
+      "description": ""
+    },
+    "TC-014": {
+      "id": "TC-014",
+      "title": "Deletion PROductа из корзины",
+      "priority": "medium",
+      "preconditions": "Выполнен Login как AppROvedный User. В корзине есть хотя бы 2 PROductа.",
+      "steps": [
+        {
+          "step": "Navigate на страницу корзины Displays несколько PROductов",
+          "expected": ""
+        },
+        {
+          "step": "Найти кнопку «Delete» / иконку корзины для Button/Icon видна для каждого PROductа",
+          "expected": "первого PROductа"
+        },
+        {
+          "step": "Click кнопку удаления Может появиться Dialog подтверждения ИЛИ",
+          "expected": "PROduct удаляется сразу"
+        },
+        {
+          "step": "Подтвердить Deletion, если запрошено PROduct удалён из корзины",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что итоговая сумма обновилась Итог пересчитан",
+          "expected": ""
+        },
+        {
+          "step": "Счётчик иконки корзины в шапке уменьшился Значок обновлён",
+          "expected": "на 1"
+        },
+        {
+          "step": "Delete последний оставшийся PROduct из Cart становится пустой",
+          "expected": "корзины"
+        },
+        {
+          "step": "ENsure, что Displays Message о Displays UI пустого состояния",
+          "expected": "пустой корзине"
+        },
+        {
+          "step": "Icon корзины в шапке показывает 0 или без Значок убран или показывает 0",
+          "expected": "значка"
+        }
+      ],
+      "description": ""
+    },
+    "TC-015": {
+      "id": "TC-015",
+      "title": "TC-015",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Войти как admin@loial.md / admin1234 Loads панель Administratorа",
+          "expected": ""
+        },
+        {
+          "step": "Navigate в раздел Orderы Loads List всех Orderов",
+          "expected": ""
+        },
+        {
+          "step": "Verify наличие столбцов: ID Orderа, Все столбцы отображаются",
+          "expected": "User, Date, Status, Сумма"
+        },
+        {
+          "step": "ОтFilterовать Orderы по Statusу «Ожидает» Показываются только ожидающие Orderы",
+          "expected": ""
+        },
+        {
+          "step": "Click на конкретный Order для просмотра Loads страница Orderа: PROductы, данные",
+          "expected": "деталей пользователя, адрес"
+        },
+        {
+          "step": "Изменить Status Orderа на «В обработке» / «В Status обновлён; Displays подтверждение",
+          "expected": "процессе»"
+        },
+        {
+          "step": "Изменить Status Orderа на «Выполнен» Status обновлён",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что история Orderов пользователя В Orderе пользователя Displays",
+          "expected": "отражает изменение Statusа «Выполнен»"
+        },
+        {
+          "step": "Найти Orderы по имени пользователя или ID Нужный Order найден",
+          "expected": "Orderа"
+        },
+        {
+          "step": "Экспортировать Orderы, если есть Button Файл Loads с данными Orderов",
+          "expected": "экспорта (CSV/Excel)"
+        }
+      ],
+      "description": ""
+    },
+    "TC-016": {
+      "id": "TC-016",
+      "title": "Отмена создания Orderа",
+      "priority": "medium",
+      "preconditions": "Выполнен Login как AppROvedный User. User находится на странице оформления Orderа.",
+      "steps": [
+        {
+          "step": "Navigate в корзину и Click «Оформить Order» Loads страница оформления",
+          "expected": ""
+        },
+        {
+          "step": "Просмотреть сводку Orderа Сводка корректна",
+          "expected": ""
+        },
+        {
+          "step": "Click «Отмена» / «Назад» / кнопку назад в User возвращается в корзину или",
+          "expected": "браузере Catalog"
+        },
+        {
+          "step": "ENsure, что содержимое корзины сохранено PROductы остаются в корзине",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что Order не был создан В списке Orderов новая запись не появляется",
+          "expected": ""
+        }
+      ],
+      "description": ""
+    },
+    "TC-017": {
+      "id": "TC-017",
+      "title": "ManagemENt Orderами",
+      "priority": "medium",
+      "preconditions": "Administrator авторизован. В системе есть хотя бы один Order (из",
+      "steps": [],
+      "description": ""
+    },
+    "TC-018": {
+      "id": "TC-018",
+      "title": "TC-018",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [],
+      "description": ""
+    },
+    "TC-019": {
+      "id": "TC-019",
+      "title": "Получение списка пользователей",
+      "priority": "medium",
+      "preconditions": "Administrator авторизован. Существуют пользователи с разными Statusами.",
+      "steps": [
+        {
+          "step": "Navigate в Админ → Пользователи Loads полный List пользователей",
+          "expected": ""
+        },
+        {
+          "step": "Verify наличие столбцов таблицы: First Name, Все столбцы присутствуют",
+          "expected": "Email, Phone, Company, Status, Date"
+        },
+        {
+          "step": "ОтFilterовать по Statusу «Active» Показываются только активные / AppROvedные",
+          "expected": "пользователи"
+        },
+        {
+          "step": "ОтFilterовать по Statusу «Ожидает» Показываются только ожидающие пользователи",
+          "expected": ""
+        },
+        {
+          "step": "ОтFilterовать по Statusу «Rejected» Показываются только Rejectedные",
+          "expected": "пользователи"
+        },
+        {
+          "step": "Выполнить Search по Email: Найден конкретный User",
+          "expected": "mariamakidon@mailinator.com"
+        },
+        {
+          "step": "Выполнить Search по названию компании Отображаются соответствующие пользователи",
+          "expected": ""
+        },
+        {
+          "step": "Click на строку пользователя для открытия Loads PROfile пользователя со всеми",
+          "expected": "его профиля данными"
+        },
+        {
+          "step": "ENsure, что Administrator может изменить Выпадающий List позволяет изменить грейд;",
+          "expected": "скидочный уровень / грейд пользователя изменения сохраняются"
+        }
+      ],
+      "description": ""
+    },
+    "TC-020": {
+      "id": "TC-020",
+      "title": "TC-020",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Navigate в Админ → Категории Loads List категорий",
+          "expected": ""
+        },
+        {
+          "step": "Найти Test Category Строка видна",
+          "expected": ""
+        },
+        {
+          "step": "Click «Edit» OpENs Form редактирования с текущими",
+          "expected": "значениями"
+        },
+        {
+          "step": "Изменить название EN на Test Category Updated Field обновлено",
+          "expected": ""
+        },
+        {
+          "step": "Click «Save» Изменения сохранены; обновлённое название",
+          "expected": "Displays в списке"
+        },
+        {
+          "step": "ENsure, что Catalog B2B отражает Category показывает новое название",
+          "expected": "обновлённое название"
+        },
+        {
+          "step": "В Админ → Категории найти Test Category Строка видна",
+          "expected": "Updated"
+        },
+        {
+          "step": "Click «Delete» / иконку корзины Появляется Dialog подтверждения",
+          "expected": ""
+        },
+        {
+          "step": "Подтвердить Deletion Category удалена из списка",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что подCategory также удалена ПодCategory больше не Displays",
+          "expected": "(каскадно)"
+        },
+        {
+          "step": "Войти как B2B User и ENsure, что Category отсутствует в навигации",
+          "expected": "категории нет в Catalogе"
+        }
+      ],
+      "description": ""
+    },
+    "TC-021": {
+      "id": "TC-021",
+      "title": "Deletion / Update категории Medium Administrator",
+      "priority": "medium",
+      "preconditions": "Administrator авторизован. Существует «Test Category» из",
+      "steps": [],
+      "description": ""
+    },
+    "TC-022": {
+      "id": "TC-022",
+      "title": "TC-022",
+      "priority": "medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "step": "Navigate в Админ → Brandы Loads List Brandов",
+          "expected": ""
+        },
+        {
+          "step": "Найти TestBrand и Click «Edit» OpENs Form редактирования",
+          "expected": ""
+        },
+        {
+          "step": "Изменить название на TestBrand Updated Field обновлено",
+          "expected": ""
+        },
+        {
+          "step": "Изменить / обновить логотип Загружено новое Image",
+          "expected": ""
+        },
+        {
+          "step": "Click «Save» Изменения сохранены; обновлённое название",
+          "expected": "Displays в списке"
+        },
+        {
+          "step": "Найти TestBrand Updated и Click «Delete» Появляется Dialog подтверждения",
+          "expected": ""
+        },
+        {
+          "step": "Подтвердить Deletion Brand удалён из списка",
+          "expected": ""
+        },
+        {
+          "step": "ENsure, что Brand больше не Displays Brand отсутствует",
+          "expected": "в выпадающем списке при создании PROductа"
+        }
+      ],
+      "description": ""
+    },
+    "TC-023": {
+      "id": "TC-023",
+      "title": "Deletion / Update Brandа Medium Administrator",
+      "priority": "medium",
+      "preconditions": "Administrator авторизован. Существует TestBrand из",
+      "steps": [],
+      "description": ""
+    },
+    "TC-024": {
+      "id": "TC-024",
+      "title": "Adding перевода",
+      "priority": "medium",
+      "preconditions": "Administrator авторизован. Существует раздел управления переводами.",
+      "steps": [
+        {
+          "step": "Navigate в Админ → Переводы (или Loads страница управления переводами",
+          "expected": "Локализация)"
+        },
+        {
+          "step": "ОтFilterовать / найти ключ (например, Ключ и существующие переводы отображаются",
+          "expected": "add_to_cart)"
+        },
+        {
+          "step": "Click «Edit» или на строку ключа OpENs Form редактирования перевода",
+          "expected": ""
+        },
+        {
+          "step": "Обновить значение перевода RU Field принимает новый текст",
+          "expected": ""
+        },
+        {
+          "step": "Обновить значение перевода EN Field принимает новый текст",
+          "expected": ""
+        },
+        {
+          "step": "Обновить значение перевода RO Field принимает новый текст",
+          "expected": ""
+        },
+        {
+          "step": "Click «Save» Изменения сохранены; Displays Message",
+          "expected": "об Successе"
+        },
+        {
+          "step": "Navigate в Catalog B2B и Switch Language на Страница Loads на русском",
+          "expected": "RU"
+        },
+        {
+          "step": "ENsure, что соответствующий элемент Обновлённый перевод виден",
+          "expected": "интерфейса показывает новый RU перевод"
+        },
+        {
+          "step": "Switch на EN и Verify английский Обновлённый EN текст виден",
+          "expected": "перевод"
+        },
+        {
+          "step": "Switch на RO и Verify румынский Обновлённый RO текст виден",
+          "expected": "перевод"
+        },
+        {
+          "step": "Добавить совершенно новый ключ перевода Новый ключ + переводы сохранены и применены",
+          "expected": "(если поддерживается)"
+        }
+      ],
+      "description": ""
+    },
+    "TC-025": {
+      "id": "TC-025",
+      "title": "Отключение PROductа High Administrator",
+      "priority": "medium",
+      "preconditions": "Administrator авторизован. Существует хотя бы один PROduct в Statusе «Active».",
+      "steps": [
+        {
+          "step": "Navigate в Админ → PROductы Loads List PROductов",
+          "expected": ""
+        },
+        {
+          "step": "Найти целевой PROduct (например, Test PROduct из Строка PROductа видна со Statusом «Active»",
+          "expected": ""
+        }
+      ],
+      "description": ""
+    }
+  }
+}

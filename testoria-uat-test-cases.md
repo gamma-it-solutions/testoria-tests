@@ -2,7 +2,7 @@
 **Platform:** Testoria Test Management Platform
 **URL:** https://testoria.gammait.net
 **Generated:** 2026-04-28
-**Total Test Cases:** 60
+**Total Test Cases:** 59
 
 ---
 
@@ -17,10 +17,9 @@
 8. [Tags](#module-8-tags)
 9. [Reports & Analytics](#module-9-reports--analytics)
 10. [User Management](#module-10-user-management)
-11. [Notifications](#module-11-notifications)
-12. [Project Switcher](#module-12-project-switcher-global)
-13. [Keyboard Shortcuts](#module-13-keyboard-shortcuts)
-14. [CI Integration](#module-14-ci-integration-badge)
+11. [Project Switcher](#module-11-project-switcher-global)
+12. [Keyboard Shortcuts](#module-12-keyboard-shortcuts)
+13. [CI Integration](#module-13-ci-integration-badge)
 
 ---
 
@@ -1259,28 +1258,7 @@
 
 ---
 
-## MODULE 11: NOTIFICATIONS
-
----
-
-### TC-NOTIF-001: View Notifications
-
-**Preconditions:** User is logged in; at least one notification exists.
-
-**Steps:**
-1. Login to Testoria as admin user
-2. Click the bell icon in the top navigation bar
-
-**Expected Results:**
-- A notifications dropdown or panel opens
-- Recent notifications are listed with a timestamp and brief description
-- Notifications include relevant events (e.g. test run completed, user created)
-
-> ✅ Notifications panel opens and displays relevant alerts
-
----
-
-## MODULE 12: PROJECT SWITCHER (GLOBAL)
+## MODULE 11: PROJECT SWITCHER (GLOBAL)
 
 ---
 
@@ -1301,7 +1279,7 @@
 
 ---
 
-## MODULE 13: KEYBOARD SHORTCUTS
+## MODULE 12: KEYBOARD SHORTCUTS
 
 ---
 
@@ -1321,7 +1299,7 @@
 
 ---
 
-## MODULE 14: CI INTEGRATION (Badge)
+## MODULE 13: CI INTEGRATION (Badge)
 
 ---
 
@@ -1344,4 +1322,4 @@
 
 ---
 
-*Total: 60 UAT Test Cases | Modules: 14 | Generated: 2026-04-28*
+*Total: 59 UAT Test Cases | Modules: 13 | Generated: 2026-04-28*

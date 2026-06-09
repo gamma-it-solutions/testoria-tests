@@ -1,0 +1,19 @@
+{
+  "project_id": 3,
+  "project_name": "Testoria - Automation E2E Regression",
+  "created": "2026-06-09T13:57:09.780755",
+  "test_suites": 10,
+  "suite_ids": {
+    "Authentication & User Management": 3,
+    "Project Management": 4,
+    "Test Suite Management": 5,
+    "Test Case Management": 6,
+    "Test Execution & Results": 7,
+    "Reports & Analytics": 8,
+    "CI/CD Integration": 9,
+    "Tags & Organization": 10,
+    "Milestones": 11,
+    "Critical E2E Workflows": 12
+  },
+  "sample_test_cases": 11
+}

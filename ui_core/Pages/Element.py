@@ -36,6 +36,9 @@ class Element:
     def select_option(self, value: str) -> None:
         self.page.select_option(self.locator, value)
 
+    def set_input_files(self, file_path: str) -> None:
+        self.page.set_input_files(self.locator, file_path)
+
     @property
     def is_visible(self) -> bool:
         try:
