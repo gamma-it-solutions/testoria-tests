@@ -1,0 +1,35 @@
+POM RULES — Page Object Model (hard rules for code generation)
+
+Mirror of the UI/Playwright section in the root CLAUDE.md. Update both together.
+Applies to the MAIN stack (ui_core/ + tests/<domain>/). The standalone tests/e2e/ suite has its
+own self-contained POM (tests/e2e/pages.py) and is being converged onto this one (plan-001).
+
+=== LAYERS ===
+  Page Objects  -> ui_core/Pages/    -> locators, resolved via self.init_element(selector)
+  Actions       -> ui_core/Actions/  -> UI interactions + navigation/load waits; @staticmethod
+  Tests         -> tests/            -> call Actions; assert via element visibility / text
+
+=== RULES ===
+- Locators live in Page Objects, not in tests or Actions.
+- Actions own navigation and the wait that follows it (wait_until_true), and return the next
+  Page Object so navigation chains.
+- Tests receive Page Objects from Actions (e.g. BaseActions.login -> DashboardPage); a test may
+  read element state for assertions.
+- BasePage is a singleton holding browser/context/page; reuse it, do not spin up extra contexts.
+
+=== ELEMENT ===
+- Element (ui_core/Pages/Element.py) wraps a locator and exposes click/fill/is_visible/get_text
+  with built-in waits.
+
+=== WAITS (only these) ===
+    from utils.test_helpers import wait_until_true
+    wait_until_true(lambda: element.is_visible, max_wait_time=15)
+    wait_until_true(lambda: page.create_project_btn.is_visible, max_wait_time=10)
+  AVOID: time.sleep(), page.wait_for_timeout()
+
+=== LOCATOR PRIORITY (best -> last resort) ===
+  1. data-testid attributes  (verify the exact value in the real DOM, never guess)
+  2. unique id attributes
+  3. CSS class selectors
+  4. role-based selectors ([role='dialog'], [role='option'])
+  5. text-based selectors

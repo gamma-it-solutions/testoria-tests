@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git rm *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git config *)",
+      "Bash(grep -E \"\\\\.py$|\\\\.json$|\\\\.txt$\")",
+      "Bash(python -m py_compile tests/conftest.py data/StaticData.py scripts/setup_automation_project.py scripts/seed_test_cases.py)",
+      "Bash(python3 -m py_compile tests/conftest.py data/StaticData.py scripts/setup_automation_project.py scripts/seed_test_cases.py)",
+      "Bash(python3 *)",
+      "WebFetch(domain:api.testoria.gammait.net)",
+      "Bash(/mnt/c/Repos/testoria-tests/venv/bin/pip install *)",
+      "Bash(pytest tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal tests/projects/test_projects.py::TestProjectsUI::test_create_project_via_ui tests/test_runs/test_test_runs.py::TestTestRunsUI::test_create_test_run_via_ui_wizard tests/reports/test_reports.py::TestReportsUI::test_reports_page_loads_with_export_buttons -v --tb=short)",
+      "Bash(xargs ls *)",
+      "Bash(pdftotext -layout Loial_B2B_Test_Cases.pdf -)",
+      "Bash(pip install *)",
+      "Bash(apt-get update *)",
+      "Bash(apt-get install *)",
+      "Bash(python *)",
+      "Bash(git mv *)",
+      "Read(//home/maria/.ssh/**)"
+    ]
+  }
+}

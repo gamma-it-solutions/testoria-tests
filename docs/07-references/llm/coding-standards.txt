@@ -1,0 +1,48 @@
+CODING STANDARDS — Python / pytest (hard rules for code generation)
+
+Mirror of the standards in the root CLAUDE.md. Update both together.
+These rules reflect testoria-tests' ACTUAL conventions (which DO use type hints and docstrings).
+
+=== STYLE ===
+- Type hints on function signatures (the codebase is consistently typed).
+- Short docstrings are fine for modules/classes/non-obvious functions (the codebase uses them).
+- snake_case functions/variables, PascalCase classes, UPPER_SNAKE_CASE constants.
+- Import order: stdlib -> third-party (pytest, requests, playwright, faker) -> local
+  (api_core, ui_core, utils, data).
+- Match the surrounding file's idiom and comment density.
+
+=== EXCEPTIONS ===
+- Do not swallow exceptions silently with a bare `except: pass`.
+  The ONLY accepted broad best-effort `try/except` is inside the live-reporter / screenshot
+  hooks in tests/conftest.py, which must never fail a test.
+
+=== DATA ===
+- Build domain objects with Builders / Data Providers, not inline payload dicts.
+- StaticData IDs are shared across runs; never assume they are ephemeral.
+- Tests clean up the data they create (delete via ff_client), or use unique timestamped names
+  for E2E journeys.
+
+=== AUTH ===
+- Call ff_client.login(user) before switching users mid-test.
+
+=== TEST BOILERPLATE (main-stack API/UI tests, first two lines) ===
+    log, log_info = unpack_logger(logger)
+    users, link, ff_client, static_data = setup_test_context(setup)
+
+=== WAITS ===
+- Wait on state, not wall-clock time. Use wait_until_true (utils/test_helpers.py) for
+  conditions; Playwright auto-waiting / wait_for_load_state / wait_for_url for readiness.
+- Avoid time.sleep() and page.wait_for_timeout().
+
+=== LOGGING ===
+- Log created entity IDs, key inputs, and non-obvious state.
+- Do not log self-evident button clicks / navigation steps.
+  GOOD:    log_info(log, f"Created project id={created.id}")
+  AVOID:   log_info(log, "Clicked Save button")
+
+=== MARKERS ===
+- Apply a layer marker (api / ui / e2e) and a domain marker (auth / projects / ...).
+
+=== GIT ===
+- Never commit or push without explicit user approval.
+- Never push directly to main; always branch + PR.

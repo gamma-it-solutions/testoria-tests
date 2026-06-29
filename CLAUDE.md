@@ -2,6 +2,41 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Documentation system
+
+Structured docs live under `docs/` (numbered `00-meta` → `08-decisions`). Map: `docs/00-meta/DOCS_GUIDE.md`.
+
+**Agents read first:** `docs/00-meta/AGENTS.md` → `docs/07-references/llm/coding-standards.txt` + `pom-rules.txt` → `docs/02-architecture/ARCHITECTURE.md`.
+
+Quick orientation:
+
+| Need | Doc |
+|---|---|
+| Codemap + layer rules | `docs/02-architecture/ARCHITECTURE.md` |
+| Domain/framework terms | `docs/00-meta/GLOSSARY.md` |
+| Markers | `docs/06-generated/markers-map.md` |
+| Fixtures | `docs/06-generated/fixtures-map.md` |
+| Testoria live reporter | `docs/06-generated/reporter-map.md` |
+| Patterns (builders, data providers, waits) | `docs/03-engineering/patterns/` |
+| E2E test design | `docs/03-engineering/testing/e2e-test-design.md` |
+| Tech debt / flaky tests | `docs/04-execution/tech-debt.md`, `docs/05-quality/RELIABILITY.md` |
+
+The detailed architecture and command sections below remain authoritative; the `docs/` tree expands and cross-links them.
+
+## Standard work cycle
+
+Every piece of work — new test, fix, or refactor — follows five phases.
+
+**Phase 1 — Orient.** Check `docs/04-execution/exec-plans/active/` (in-progress plans) and `docs/04-execution/tech-debt.md` (relevant open items).
+
+**Phase 2 — Plan.** Read the relevant `ARCHITECTURE.md`, `GLOSSARY.md`, pattern docs, and existing feature doc. Copy `docs/04-execution/exec-plans/templates/plan-template.md` to `docs/04-execution/exec-plans/active/plan-NNN-description.md`, where `NNN` is the next sequential number after the highest existing plan across **both** `active/` and `completed/`. Fill every section.
+
+**Phase 3 — Execute.** Implement, following `docs/07-references/llm/pom-rules.txt` and `coding-standards.txt`. Tick plan checkboxes as tasks complete.
+
+**Phase 4 — Quality check.** Run the affected tests; review `docs/05-quality/checklists/pr-checklist.md`.
+
+**Phase 5 — Update docs.** Sync `markers-map.md` / `fixtures-map.md` if those changed; create/update the `docs/01-product/features/<domain>.md`; update the `ARCHITECTURE.md` codemap for any new Builder/Provider/Action/Page; add an ADR + `docs/08-decisions/changelog.md` entry for architectural decisions; log/resolve tech debt; then move the plan from `active/` to `completed/`.
+
 ## Architecture Overview
 
 **testoria-tests** is a hybrid test automation framework combining API and UI testing for the Testoria application. It uses pytest with Playwright for browser automation.
