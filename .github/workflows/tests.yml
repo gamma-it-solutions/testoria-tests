@@ -53,8 +53,8 @@ env:
 jobs:
   # -------------------------------------------------------------------------
   # API regression — no browser required. Fast feedback on every push and PR.
-  # Selects everything except the browser-driven UI tests and the standalone
-  # E2E suite. `-m "not ui"` keeps the unmarked API test classes too.
+  # Every test carries a layer marker and pytest.ini runs with --strict-markers,
+  # so `-m api` is authoritative: it cannot silently pick up a browser test.
   # -------------------------------------------------------------------------
   api-tests:
     name: API regression
@@ -74,7 +74,7 @@ jobs:
 
       - name: Run API tests
         run: |
-          pytest --ignore=tests/e2e -m "not ui" \
+          pytest -m api \
             -v --maxfail=0 \
             --junitxml=reports/junit/api.xml \
             --reruns 1 --reruns-delay 5

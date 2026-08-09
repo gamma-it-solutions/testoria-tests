@@ -3,6 +3,8 @@ import pytest
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
+@pytest.mark.auth
 class TestAuth:
     def test_login_with_valid_credentials_returns_token(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -27,6 +29,7 @@ class TestAuth:
         bad_client = ApiFacade(base_url=api_link)
         bad_user = AuthUser(username="wrong_user", password="wrong_password")
 
-        with pytest.raises(Exception):
-            bad_client.login(bad_user)
-        log_info(log, "Login with invalid credentials correctly raised an exception")
+        # ApiFacade.login catches the auth error and reports failure as a bool — it never raises.
+        assert bad_client.login(bad_user) is False, "Login with invalid credentials was accepted"
+        assert bad_client.auth.me() is None, "Unauthenticated client still resolved /auth/me"
+        log_info(log, "Login with invalid credentials correctly rejected")

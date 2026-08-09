@@ -20,24 +20,33 @@ class ProjectsPage(BasePage):
         self.nav_users = self.init_element('.nav-item:has-text("Users")')
 
         # Page controls
-        self.create_project_btn = self.init_element('button:has-text("Create Project")')
+        self.create_project_btn = self.init_element('button[aria-label="Create Project"]')
         self.search_input = self.init_element('input[placeholder="Search projects..."]')
-        self.show_archived_checkbox = self.init_element('#showArchived')
+        self.show_archived_checkbox = self.init_element('[data-testid="show-archived-checkbox"]')
 
-        # Project list
-        self.project_cards = self.init_element('.project-card')
-        self.first_project = self.init_element('.project-card:first-child, [class*="project-item"]:first-child')
+        # Project list — rendered as a PrimeVue DataTable, one <tr> per project
+        self.project_rows = self.init_element('.p-datatable-tbody > tr')
+        self.first_project = self.init_element('.p-datatable-tbody > tr:first-child')
 
         # Create Project modal
+        # aria-label, not :has-text — "Create" is a substring of the page-level
+        # "Create Project" button behind the overlay, which matches 3 elements.
         self.modal_project_name = self.init_element('#create-name')
         self.modal_description = self.init_element('#create-description')
-        self.modal_cancel_btn = self.init_element('button:has-text("Cancel")')
-        self.modal_create_btn = self.init_element('button:has-text("Create")')
+        self.modal_cancel_btn = self.init_element('button[aria-label="Cancel"]')
+        self.modal_create_btn = self.init_element('button[aria-label="Create"]')
+
+    def project_row_by_name(self, name: str):
+        """Row for a specific project, for presence/absence assertions after a search."""
+        return self.init_element(f'.p-datatable-tbody > tr:has-text("{name}")')
 
 
 class ProjectDetailPage(BasePage):
     """
-    URL: /projects/{id}  or  /projects/{id}/test-cases
+    URL: /projects/{id}
+
+    Reached either by clicking a row on the Projects list or by creating a project —
+    ProjectListView.handleCreateProject ends with router.push('/projects/{id}').
     """
 
     def __init__(self, browser) -> None:
@@ -48,8 +57,13 @@ class ProjectDetailPage(BasePage):
         self.nav_dashboard = self.init_element('.nav-item:has-text("Dashboard")')
         self.nav_projects = self.init_element('.nav-item:has-text("Projects")')
 
-        # Test cases panel
-        self.filter_by_tags_input = self.init_element('input[placeholder="Filter by tags"]')
-        self.collapse_all_btn = self.init_element('button:has-text("Collapse All")')
-        self.add_test_case_btn = self.init_element('button:has-text("Add Test Case")')
-        self.view_test_cases_btn = self.init_element('button:has-text("View Test Cases")')
+        # Header — the project name is the page <h1>
+        self.project_title = self.init_element('.page-header h1')
+
+        # Action bar
+        self.back_to_projects_btn = self.init_element('button[aria-label="Back to Projects"]')
+        self.test_cases_btn = self.init_element('button[aria-label="Test Cases"]')
+        self.new_test_suite_btn = self.init_element('button[aria-label="New Test Suite"]')
+        self.new_test_run_btn = self.init_element('button[aria-label="New Test Run"]')
+        self.edit_btn = self.init_element('[data-testid="project-detail-edit-btn"]')
+        self.delete_btn = self.init_element('[data-testid="project-detail-delete-btn"]')

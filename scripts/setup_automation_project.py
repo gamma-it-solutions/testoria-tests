@@ -75,6 +75,22 @@ def main() -> None:
         suite_ids[key] = suite.id
         print(f"[setup]   Sub-suite '{name}' id={suite.id}")
 
+    # --- standing project for tests that need an existing target (project_default) ---
+    default_project = client.projects.create_project(
+        Project(
+            name="Default Test Project",
+            description="Standing project/suite target for tests that need pre-existing data.",
+        )
+    )
+    assert default_project and default_project.id, "Failed to create default project"
+    default_suite = client.projects.create_suite(
+        default_project.id,
+        TestSuite(name="Default Suite", description="Standing suite target"),
+    )
+    assert default_suite and default_suite.id, "Failed to create default suite"
+    print(f"[setup] Created default project '{default_project.name}' id={default_project.id} "
+          f"suite_id={default_suite.id}")
+
     # --- persist ---
     static_data = StaticData(site)
     static_data.update("project_automation", {
@@ -82,6 +98,11 @@ def main() -> None:
         "name": project.name,
         "root_suite_id": root_suite.id,
         "suites": suite_ids,
+    })
+    static_data.update("project_default", {
+        "id": default_project.id,
+        "name": default_project.name,
+        "suite_id": default_suite.id,
     })
 
     print(f"\n[setup] StaticData_{site}.json updated successfully.")

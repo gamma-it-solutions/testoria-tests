@@ -7,6 +7,8 @@ from api_core.Enums.test_status import Priority
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
+@pytest.mark.test_cases
 class TestTestCasesAPI:
     @pytest.fixture(autouse=True)
     def project_and_suite(self, setup: Any):

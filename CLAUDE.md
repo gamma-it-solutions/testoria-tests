@@ -19,6 +19,7 @@ Quick orientation:
 | Testoria live reporter | `docs/06-generated/reporter-map.md` |
 | Patterns (builders, data providers, waits) | `docs/03-engineering/patterns/` |
 | E2E test design | `docs/03-engineering/testing/e2e-test-design.md` |
+| Container / Kubernetes execution | `docs/03-engineering/kubernetes.md` |
 | Tech debt / flaky tests | `docs/04-execution/tech-debt.md`, `docs/05-quality/RELIABILITY.md` |
 
 The detailed architecture and command sections below remain authoritative; the `docs/` tree expands and cross-links them.

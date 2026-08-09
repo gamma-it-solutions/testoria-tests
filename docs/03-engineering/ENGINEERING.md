@@ -12,6 +12,7 @@ this file indexes the engineering patterns and common tasks.
 - **Add a Builder or Data Provider** — see `patterns/builders.md`, `patterns/data-providers.md`.
 - **Wait for a condition** — `patterns/waits.md` (`wait_until_true`).
 - **Understand how results reach Testoria** — `docs/06-generated/reporter-map.md`.
+- **Run the suite in a container / on Kubernetes** — `kubernetes.md`.
 
 ## Pattern index
 

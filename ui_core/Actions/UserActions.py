@@ -16,11 +16,11 @@ class UserActions:
 
     @staticmethod
     def fill_create_form(page: UsersPage, username: str, email: str,
-                         full_name: str, password: str) -> None:
+                         full_name: str) -> None:
+        """The Create User modal has no password field — the backend assigns the credential."""
         page.modal_username.fill(username)
         page.modal_email.fill(email)
         page.modal_full_name.fill(full_name)
-        page.modal_password.fill(password)
 
     @staticmethod
     def submit_create_form(page: UsersPage) -> None:

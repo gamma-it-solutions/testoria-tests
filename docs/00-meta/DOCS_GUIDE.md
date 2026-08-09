@@ -32,6 +32,7 @@ docs/
 │
 ├── 03-engineering/   Implementation guides and patterns
 │   ├── ENGINEERING.md  — Dev guide (setup, env, common tasks)
+│   ├── kubernetes.md   — Containerizing the suite and running it as k8s Jobs/CronJobs
 │   ├── patterns/       — How specific patterns are implemented
 │   │   ├── builders.md
 │   │   ├── data-providers.md

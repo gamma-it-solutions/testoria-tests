@@ -57,8 +57,8 @@ before switching users mid-test.
 |---|---|
 | `ui_core/Pages/BasePage.py` | Singleton `browser`/`context`/`page`; `init_element(selector)`, `navigate_to_url`, `wait_for_url` |
 | `ui_core/Pages/Element.py` | `Element` — locator wrapper (click/fill/visibility/text) with built-in waits |
-| `ui_core/Pages/LoginPage.py`, `<Feature>/` | Page Objects: Dashboard, Projects, TestCases, TestRuns, Reports, Users, Milestones |
-| `ui_core/Actions/` | Action classes (`@staticmethod`): `BaseActions`, `ProjectActions`, `TestCaseActions`, `TestRunActions`, `UserActions`, `MilestoneActions` |
+| `ui_core/Pages/LoginPage.py`, `<Feature>/` | Page Objects: `DashboardPage`, `ProjectsPage` + `ProjectDetailPage`, `TestCasesPage`, `TestRunsPage`, `ReportsPage`, `UsersPage` |
+| `ui_core/Actions/` | Action classes (`@staticmethod`): `BaseActions`, `ProjectActions`, `TestRunActions`, `UserActions` |
 
 `BasePage` holds a singleton `browser`/`context`/`page`. Navigation chains: an Action performs
 an interaction and returns the next Page Object (e.g. `BaseActions.login()` → `DashboardPage`).
@@ -66,9 +66,12 @@ an interaction and returns the next Page Object (e.g. `BaseActions.login()` → 
 ### `tests/`
 
 One subdirectory per domain: `auth`, `projects`, `test_cases`, `test_runs`, `users`,
-`reports`, `milestones`, `ci`, plus `e2e/` (standalone journey suite with its own
-`conftest.py` + `pages.py`). Root `tests/conftest.py` provides the session/function fixtures
-and the Testoria live reporter.
+`reports`. Root `tests/conftest.py` provides the session/function fixtures and the Testoria
+live reporter.
+
+The `milestones` / `ci` domains and the standalone `e2e/` journey suite (its own `conftest.py`
++ `pages.py`) live on the `Manual_scenarios_1` branch and are **not** on `main` — plan-001 and
+tech-debt TD-001/TD-002/TD-004/TD-005 describe that branch.
 
 ### `utils/` & `data/`
 
@@ -161,14 +164,16 @@ regression and focused UI checks go in `tests/<domain>/`.
 
 ## Test selection model
 
-Because markers are applied inconsistently across the main stack, CI selects by a combination
-of **path** and **marker** (see `.github/workflows/tests.yml`):
+Every main-stack test class carries a **layer** marker (`api` / `ui`) and a **domain** marker, and
+`pytest.ini` runs with `--strict-markers`, so marker selection is authoritative — an unregistered
+marker fails collection rather than silently deselecting tests (see `.github/workflows/tests.yml`):
 
 | Layer | Selection | Browser? |
 |---|---|---|
-| API regression | `pytest --ignore=tests/e2e -m "not ui"` | no |
+| API regression | `pytest -m api` | no |
 | UI (main stack) | `pytest -m ui` | yes |
 | Standalone E2E | `pytest tests/e2e` | yes |
 
-Tightening marker hygiene (so `-m api` / `-m e2e` alone are authoritative) is tracked in
-tech debt.
+The standalone E2E suite is still selected by path; it will move to `-m e2e` when it converges
+onto `ui_core` (ADR-003, plan-001). Marker coverage per selection is tabulated in
+`docs/06-generated/markers-map.md`.

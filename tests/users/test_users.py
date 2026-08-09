@@ -6,6 +6,8 @@ from api_core.Objects.Builder.user_builder import UserBuilder
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
+@pytest.mark.users
 class TestUsersAPI:
     def test_create_user_with_tester_role(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -86,6 +88,8 @@ class TestUsersAPI:
         ff_client.users.delete_user(created.id)
 
 
+@pytest.mark.ui
+@pytest.mark.users
 class TestUsersUI:
     def test_create_user_via_ui_modal(self, setup: Any, browser: Any, logger: Any) -> None:
         from datetime import datetime
@@ -111,17 +115,20 @@ class TestUsersUI:
         log_info(log, "Action: Opened Create User modal")
 
         UserActions.fill_create_form(users_page, username=username, email=email,
-                                     full_name="UI Tester One", password="Testing_123!")
+                                     full_name="UI Tester One")
         log_info(log, f"Action: Filled form | username={username!r} email={email!r} full_name='UI Tester One'")
 
         UserActions.submit_create_form(users_page)
         log_info(log, "Action: Submitted Create User form")
 
-        all_users = ff_client.users.list_users(page_size=100)
-        created = next((u for u in all_users if u.username == username), None)
-        if created:
+        created = next(
+            (u for u in ff_client.users.list_users(page_size=100) if u.username == username),
+            None,
+        )
+        try:
+            assert created is not None, f"User {username!r} not created via the UI"
             log_info(log, f"Created user | id={created.id} username={created.username!r} role={created.role}")
-            ff_client.users.delete_user(created.id)
-            log_info(log, f"Cleanup: deleted user id={created.id}")
-        else:
-            log_info(log, f"Warning: user {username!r} not found after submission")
+        finally:
+            if created:
+                ff_client.users.delete_user(created.id)
+                log_info(log, f"Cleanup: deleted user id={created.id}")

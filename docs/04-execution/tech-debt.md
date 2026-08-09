@@ -5,20 +5,28 @@ Known issues and deferred improvements. Add an item the moment you incur debt; m
 
 ## Active
 
+> **Scope note (2026-08-09, plan-004):** TD-001, TD-002, TD-004 and TD-005 describe `tests/e2e/`
+> and `tests/ci/`, which exist only on the `Manual_scenarios_1` branch — they are not on `main`.
+> They stay open (the branch is unmerged), but nothing on `main` is affected.
+
 | ID | Area | Description | Added |
 |----|------|-------------|-------|
 | TD-001 | ui_core / tests/e2e | **Two divergent UI stacks.** `tests/e2e/pages.py` duplicates `ui_core/Pages`, and `tests/e2e/conftest.py` defines its own browser/auth fixtures + inline `requests` client. Selectors and concepts drift. Converge onto `ui_core` + `ApiFacade` with one fixture set and one reporting path — see ADR-003 and plan-001. | 2026-06-29 |
 | TD-002 | tests/e2e | **Fixed sleeps.** The standalone E2E suite uses `page.wait_for_timeout(...)` in several places (e.g. `test_e2e_workflows.py`, `test_authentication.py`). Replace with state waits (`wait_for_load_state`, locator waits, `wait_until_true`). | 2026-06-29 |
-| TD-003 | tests (markers) | **Inconsistent markers.** Several API tests carry no `api` marker, so `-m api` is not authoritative; CI selects the API layer by path (`--ignore=tests/e2e -m "not ui"`). Apply layer markers everywhere, then enable `--strict-markers`. | 2026-06-29 |
 | TD-004 | tests/e2e | **No E2E teardown.** E2E journeys rely on unique timestamped names and leak projects into the shared environment. Add an `e2e_project` fixture that deletes created projects via `ApiFacade`. | 2026-06-29 |
 | TD-005 | tests/ci | **CI badge endpoint not available.** `tests/ci/test_ci_integration.py::test_access_run_status_badge` is `@pytest.mark.skip` (badge endpoint not yet implemented). Un-skip once the endpoint ships. | 2026-06-29 |
 | TD-006 | docs (root) | **Redundant/stale status docs at repo root** — `PROGRESS_SUMMARY.md`, `SESSION_COMPLETION_REPORT.md`, `testoria-uat-test-cases.md` overlap with the structured docs. Decide whether to archive under `docs/` or remove. | 2026-06-29 |
+| TD-007 | infra (k8s) | **Kubernetes manifests documented but not materialized.** `docs/03-engineering/kubernetes.md` carries the `Dockerfile`, `.dockerignore` and `k8s/*.yaml` inline; nothing is committed and no image has been built or run against a real cluster. Materialize `Dockerfile` + `k8s/` once a Job has run green, and pin the Playwright base-image tag to `requirements.txt` (bump together). | 2026-08-09 |
+| TD-008 | tests (markers) | **`critical` / `smoke` registered but unapplied.** Both are documented in `markers-map.md` and `pytest.ini`, but no test carries either, so `-m smoke` and `-m critical` select nothing. Deciding what gates a build is a product call — agree the critical-path set, then apply and wire into CI. | 2026-08-09 |
+| TD-010 | tests (reporter) | **Parametrized tests can't be reported.** `pytest_runtest_logreport` looks up the exact node ID, but a parametrized test reports as `...::test_x[param]`, which never matches a map key — so `test_create_user_all_roles`, `test_submit_result_statuses` and `test_create_test_case_all_priorities` are silently unreported. Stripping the suffix would collapse every variant onto one case (last write wins, so a passing variant could mask a failing one). Needs a real decision: one Testoria case per variant, or an aggregated status. | 2026-08-09 |
+| TD-011 | data / env | **Static data is environment-coupled and fails silently.** Every ID in `StaticData_{SITE}.json` dies when the target DB is reset; `testoria_run` then no-ops and drops all results with no warning (this is exactly what happened before plan-004). At minimum, log a warning when `project_automation.id` doesn't resolve; better, have `testoria_run` self-heal or fail loudly. | 2026-08-09 |
+| TD-009 | ui_core/Actions | **No-op waits.** `UserActions.search_user` and `ProjectActions.toggle_show_archived` call `wait_until_true(lambda: True, max_wait_time=1)`, which returns on the first poll and awaits nothing — reads as a wait, isn't one. The same pattern was fixed in `ProjectActions.search_project` (plan-003); these two have no callers in `tests/` today, so they were left alone rather than given an unverifiable wait condition. Give each a state wait when a test first needs it. | 2026-08-09 |
 
 ## Resolved
 
 | ID | Area | Description | Resolved |
 |----|------|-------------|----------|
-| _none yet_ | | | |
+| TD-003 | tests (markers) | **Inconsistent markers.** No main-stack test carried a layer marker, so `-m api` / `-m ui` selected nothing (exit 5) and CI selected the API layer by path. Layer + domain markers now applied to all 9 test classes; `users` registered; `--strict-markers` enabled; CI API job switched to `-m api`. | 2026-08-09 — plan-003 |
 
 ---
 

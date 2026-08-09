@@ -210,7 +210,9 @@ def pytest_runtest_logreport(report: Any) -> None:
     elif report.failed:
         status = "failed"
     else:
-        status = "skipped"
+        # Result statuses are passed|failed|blocked|no_run; 'skipped' is a compat shim
+        # the API normalises away and is being removed.
+        status = "no_run"
 
     comment = _build_comment(report)
 

@@ -5,6 +5,8 @@ from api_core.test_run_data_provider import TestRunDataProvider
 from utils.test_helpers import unpack_logger, setup_test_context
 
 
+@pytest.mark.api
+@pytest.mark.test_runs
 class TestTestRunsAPI:
     def test_create_run_and_submit_results(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -51,7 +53,8 @@ class TestTestRunsAPI:
 
         fetched = ff_client.test_runs.get_run(run.id)
         assert fetched is not None
-        assert fetched.status in ("closed", "completed")
+        # /close is the only path to 'completed' — the lifecycle has no 'closed' state.
+        assert fetched.status == "completed", f"Run status is {fetched.status!r}, expected 'completed'"
         log_info(log, f"Run {run.id} closed successfully")
 
         ff_client.projects.delete_project(project.id)
@@ -76,47 +79,58 @@ class TestTestRunsAPI:
         ff_client.projects.delete_project(project.id)
 
 
+@pytest.mark.ui
+@pytest.mark.test_runs
 class TestTestRunsUI:
     def test_create_test_run_via_ui_wizard(self, setup: Any, browser: Any, logger: Any) -> None:
-        import re
+        from datetime import datetime
         from ui_core.Actions.BaseActions import BaseActions
         from ui_core.Actions.TestRunActions import TestRunActions
+        from api_core.project_data_provider import ProjectDataProvider
 
         log, log_info = unpack_logger(logger)
         users, link, ff_client, static_data = setup_test_context(setup)
 
-        run_name = "UI Smoke Run"
+        # Step 1 of the wizard requires a project, and "Skip — create without cases"
+        # stays disabled while that project has no test suites. Build the precondition
+        # through the API so the test does not depend on ambient environment data.
+        project, suite, cases = ProjectDataProvider.create_project_with_test_cases(
+            users.admin_user, ff_client, 2, log_info, log
+        )
+        run_name = f"UI Smoke Run {datetime.now().strftime('%H%M%S')}"
 
-        log_info(log, f"Login user: {users.admin_user.username} | Base URL: {link}")
+        try:
+            log_info(log, f"Login user: {users.admin_user.username} | Base URL: {link}")
 
-        dashboard = BaseActions.login(browser, users.admin_user, link)
-        log_info(log, f"Action: Logged in | URL: {browser.contexts[0].pages[0].url}")
+            dashboard = BaseActions.login(browser, users.admin_user, link)
+            log_info(log, f"Action: Logged in | URL: {browser.contexts[0].pages[0].url}")
 
-        runs_page = BaseActions.navigate_to_test_runs(dashboard)
-        log_info(log, f"Action: Navigated to Test Runs page | URL: {browser.contexts[0].pages[0].url}")
+            runs_page = BaseActions.navigate_to_test_runs(dashboard)
+            log_info(log, f"Action: Navigated to Test Runs page | URL: {browser.contexts[0].pages[0].url}")
 
-        create_page = TestRunActions.open_create_run(runs_page)
-        log_info(log, "Action: Opened Create Test Run wizard")
+            create_page = TestRunActions.open_create_run(runs_page)
+            log_info(log, "Action: Opened Create Test Run wizard")
 
-        TestRunActions.fill_basic_info(create_page, name=run_name, environment="staging", build="v1.0.0")
-        log_info(log, f"Action: Filled basic info | name={run_name!r} environment='staging' build='v1.0.0'")
+            TestRunActions.fill_basic_info(create_page, name=run_name, project=project.name,
+                                           environment="staging", build="v1.0.0")
+            log_info(log, f"Action: Filled basic info | project={project.name!r} name={run_name!r}")
 
-        TestRunActions.proceed_to_select_cases(create_page)
-        log_info(log, "Action: Proceeded to case selection step")
+            TestRunActions.proceed_to_select_cases(create_page)
+            log_info(log, "Action: Proceeded to case selection step")
 
-        TestRunActions.skip_case_selection(create_page)
-        log_info(log, "Action: Skipped case selection")
+            TestRunActions.skip_case_selection(create_page)
+            log_info(log, "Action: Skipped case selection")
 
-        TestRunActions.submit_create_run(create_page)
+            TestRunActions.submit_create_run(create_page)
+            log_info(log, f"Action: Submitted run | URL: {browser.contexts[0].pages[0].url}")
 
-        current_url = browser.contexts[0].pages[0].url
-        log_info(log, f"Action: Submitted run | URL: {current_url}")
-
-        run_id_match = re.search(r'/test-runs/(\d+)', current_url)
-        if run_id_match:
-            log_info(log, f"Created run | id={run_id_match.group(1)} name={run_name!r}")
-        else:
-            all_runs = ff_client.test_runs.list_runs(project_id=static_data.project_id)
-            created_run = next((r for r in all_runs if r.name == run_name), None)
-            if created_run:
-                log_info(log, f"Created run | id={created_run.id} name={created_run.name!r}")
+            created_run = next(
+                (r for r in ff_client.test_runs.list_runs(project_id=project.id) if r.name == run_name),
+                None,
+            )
+            assert created_run is not None, f"Run {run_name!r} not created via the UI wizard"
+            log_info(log, f"Created run | id={created_run.id} name={created_run.name!r}")
+        finally:
+            ff_client.login(users.admin_user)
+            ff_client.projects.delete_project(project.id)
+            log_info(log, f"Cleanup: deleted project id={project.id}")

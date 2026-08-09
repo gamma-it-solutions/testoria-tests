@@ -12,8 +12,19 @@ class TestRunActions:
         return create_page
 
     @staticmethod
-    def fill_basic_info(page: CreateTestRunPage, name: str,
+    def select_project(page: CreateTestRunPage, name: str) -> None:
+        """Pick a project in step 1. The wizard cannot advance without one."""
+        page.project_select.click()
+        option = page.project_option(name)
+        wait_until_true(lambda: option.is_visible, max_wait_time=10)
+        option.click()
+        wait_until_true(lambda: not option.is_visible, max_wait_time=10)
+
+    @staticmethod
+    def fill_basic_info(page: CreateTestRunPage, name: str, project: str = "",
                         environment: str = "", build: str = "") -> None:
+        if project:
+            TestRunActions.select_project(page, project)
         page.name_input.fill(name)
         if environment:
             page.environment_input.fill(environment)

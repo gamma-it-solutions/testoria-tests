@@ -143,6 +143,24 @@ PROJECT_CASES = [
              "name field matches the input"),
         ),
     ),
+    (
+        "tests/projects/test_projects.py::TestProjectsUI::test_create_project_via_ui",
+        "Create project via UI and verify it appears in the list",
+        "high", "automated",
+        "Admin is logged in; Projects page is accessible",
+        _steps(
+            ("Navigate to the Projects page and open the Create Project modal",
+             "Modal opens with an empty form"),
+            ("Fill in a unique project name and a description",
+             "Fields accept input"),
+            ("Submit the form",
+             "Modal closes and the app routes to /projects/{id}; the detail heading shows the new name"),
+            ("Click 'Back to Projects' and search for the project by name",
+             "The project row is visible in the list"),
+            ("Take a screenshot of the final state",
+             "Screenshot captures the project list with the new project visible"),
+        ),
+    ),
 ]
 
 TEST_CASE_CASES = [
@@ -221,16 +239,32 @@ TEST_RUN_CASES = [
     ),
     (
         "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_close_run_changes_status",
-        "Close test run transitions status to closed",
+        "Close test run transitions status to completed",
         "high", "automated",
-        "An active test run exists",
+        "A test run exists",
         _steps(
-            ("Create a test run with 1 test case; verify status is 'active'",
-             "Run created with status='active'"),
+            ("Create a test run with 1 test case",
+             "Run created with status='planned' (runs flip to 'active' on the first result)"),
             ("POST /api/v1/test-runs/{id}/close",
              "Response is 200 OK; method returns True"),
             ("GET /api/v1/test-runs/{id} and check status field",
-             "status is 'closed' or 'completed'"),
+             "status is 'completed' — /close is the only path to that state"),
+        ),
+    ),
+    (
+        "tests/test_runs/test_test_runs.py::TestTestRunsUI::test_create_test_run_via_ui_wizard",
+        "Create test run via UI multi-step wizard",
+        "high", "automated",
+        "Admin is logged in; Test Runs page is accessible; a project with test cases exists",
+        _steps(
+            ("Navigate to the Test Runs page and open the Create Run wizard",
+             "Wizard step 1 is shown with basic info fields"),
+            ("Fill in run name, project, environment 'staging', build 'v1.0.0'",
+             "Fields accept the values"),
+            ("Proceed to case selection step and skip it",
+             "Wizard advances to the final step"),
+            ("Submit the wizard",
+             "Run is created; take a screenshot of the confirmation or run detail"),
         ),
     ),
 ]
@@ -286,57 +320,6 @@ REPORT_CASES = [
              "report.get('total', 0) >= 0"),
         ),
     ),
-]
-
-USER_CASES = [
-    (
-        "tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal",
-        "Create user via UI modal form",
-        "high", "automated",
-        "Admin is logged in; Users page is accessible",
-        _steps(
-            ("Navigate to the Users page and open the Create User modal",
-             "Modal opens with an empty form"),
-            ("Fill in username, email, full name, and password fields",
-             "All fields accept the input without validation errors"),
-            ("Submit the form",
-             "Modal closes; new user appears in the users list"),
-            ("Take a screenshot of the final state",
-             "Screenshot captures the users list with the newly created user visible"),
-        ),
-    ),
-    (
-        "tests/projects/test_projects.py::TestProjectsUI::test_create_project_via_ui",
-        "Create project via UI and verify it appears in list",
-        "high", "automated",
-        "Admin is logged in; Projects page is accessible",
-        _steps(
-            ("Navigate to the Projects page and open the Create Project modal",
-             "Modal opens with an empty form"),
-            ("Fill in project name 'UI Test Project' and description",
-             "Fields accept input"),
-            ("Submit the form",
-             "Modal closes; project is visible after searching"),
-            ("Take a screenshot of the final state",
-             "Screenshot captures the project list with the new project visible"),
-        ),
-    ),
-    (
-        "tests/test_runs/test_test_runs.py::TestTestRunsUI::test_create_test_run_via_ui_wizard",
-        "Create test run via UI multi-step wizard",
-        "high", "automated",
-        "Admin is logged in; Test Runs page is accessible",
-        _steps(
-            ("Navigate to the Test Runs page and open the Create Run wizard",
-             "Wizard step 1 is shown with basic info fields"),
-            ("Fill in run name 'UI Smoke Run', environment 'staging', build 'v1.0.0'",
-             "Fields accept the values"),
-            ("Proceed to case selection step and skip it",
-             "Wizard advances to the final step"),
-            ("Submit the wizard",
-             "Run is created; take a screenshot of the confirmation or run detail"),
-        ),
-    ),
     (
         "tests/reports/test_reports.py::TestReportsUI::test_reports_page_loads_with_export_buttons",
         "Reports page loads with Export PDF and Export Excel buttons",
@@ -351,6 +334,95 @@ USER_CASES = [
              "Export Excel button is present in the DOM and visible"),
             ("Take a screenshot of the reports page",
              "Screenshot captures the full reports page with both export buttons"),
+        ),
+    ),
+]
+
+USER_CASES = [
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_create_user_with_tester_role",
+        "Create a user with the tester role",
+        "high", "automated",
+        "User is authenticated as admin",
+        _steps(
+            ("POST /api/v1/users with a unique username/email and role='tester'",
+             "Response is 201 Created with a user object"),
+            ("Verify the role field of the response equals 'tester'",
+             "role == 'tester'"),
+            ("DELETE /api/v1/users/{id} to clean up",
+             "Response is 204 No Content"),
+        ),
+    ),
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_create_user_with_admin_role",
+        "Create a user with the admin role",
+        "high", "automated",
+        "User is authenticated as admin (only an Admin may create Admins)",
+        _steps(
+            ("POST /api/v1/users with a unique username/email and role='admin'",
+             "Response is 201 Created with a user object"),
+            ("Verify the role field of the response equals 'admin'",
+             "role == 'admin'"),
+            ("DELETE /api/v1/users/{id} to clean up",
+             "Response is 204 No Content"),
+        ),
+    ),
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_list_users_returns_results",
+        "List users returns a non-empty page",
+        "medium", "automated",
+        "User is authenticated as admin; at least one user exists",
+        _steps(
+            ("GET /api/v1/users",
+             "Response is 200 OK with a PaginatedResponse envelope"),
+            ("Verify the items array is non-empty",
+             "len(items) > 0"),
+        ),
+    ),
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_update_own_user_email",
+        "Admin updates their own profile",
+        "medium", "automated",
+        "User is authenticated as admin",
+        _steps(
+            ("GET /api/v1/auth/me to resolve the authenticated user id",
+             "Response is 200 OK with the admin user"),
+            ("PUT /api/v1/users/{id} with a changed full_name",
+             "Response is 200 OK and full_name reflects the new value"),
+            ("Restore the original full_name",
+             "Profile is left as it was found"),
+        ),
+    ),
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_delete_user_removes_from_list",
+        "Delete a user",
+        "medium", "automated",
+        "User is authenticated as admin; a deletable (non-lead) user exists",
+        _steps(
+            ("Create a user with role='tester'",
+             "User is created with a valid id"),
+            ("DELETE /api/v1/users/{id}",
+             "Response is 204 No Content (soft delete sets deleted_at)"),
+        ),
+    ),
+    # test_create_user_all_roles is parametrized and is deliberately not seeded: the
+    # reporter maps exact pytest node ids, and a parametrized id carries a '[param]'
+    # suffix that no single case can represent (see tech-debt TD-010).
+    (
+        "tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal",
+        "Create user via UI modal form",
+        "high", "automated",
+        "Admin is logged in; Users page is accessible",
+        _steps(
+            ("Navigate to the Users page and open the Create User modal",
+             "Modal opens with an empty form"),
+            ("Fill in username, email, and full name",
+             "All fields accept the input without validation errors — accounts are "
+             "invite-only, so the modal has no password field"),
+            ("Submit the form",
+             "Modal closes; new user appears in the users list"),
+            ("Take a screenshot of the final state",
+             "Screenshot captures the users list with the newly created user visible"),
         ),
     ),
 ]

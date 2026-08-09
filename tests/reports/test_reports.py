@@ -1,4 +1,5 @@
 from typing import Any
+import pytest
 from api_core.test_run_data_provider import TestRunDataProvider
 from api_core.Enums.test_status import ResultStatus
 from utils.test_helpers import unpack_logger, setup_test_context
@@ -12,6 +13,8 @@ def _get_any_project_id(ff_client, users) -> int:
     return projects[0].id
 
 
+@pytest.mark.api
+@pytest.mark.reports
 class TestReportsAPI:
     def test_get_project_dashboard(self, setup: Any, logger: Any) -> None:
         log, log_info = unpack_logger(logger)
@@ -64,6 +67,8 @@ class TestReportsAPI:
         log_info(log, f"Custom report: {report.get('total', 0)} results")
 
 
+@pytest.mark.ui
+@pytest.mark.reports
 class TestReportsUI:
     def test_reports_page_loads_with_export_buttons(self, setup: Any, browser: Any, logger: Any) -> None:
         from ui_core.Actions.BaseActions import BaseActions

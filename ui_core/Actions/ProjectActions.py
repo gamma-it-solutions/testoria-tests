@@ -5,9 +5,10 @@ from utils.test_helpers import wait_until_true
 class ProjectActions:
 
     @staticmethod
-    def search_project(page: ProjectsPage, name: str) -> None:
+    def search_project(page: ProjectsPage, name: str) -> bool:
+        """Search for a project; returns whether its row became visible."""
         page.search_input.fill(name)
-        wait_until_true(lambda: True, max_wait_time=1)
+        return wait_until_true(lambda: page.project_row_by_name(name).is_visible, max_wait_time=10)
 
     @staticmethod
     def open_create_modal(page: ProjectsPage) -> None:
@@ -21,9 +22,24 @@ class ProjectActions:
             page.modal_description.fill(description)
 
     @staticmethod
-    def submit_create_form(page: ProjectsPage) -> None:
+    def submit_create_form(page: ProjectsPage) -> ProjectDetailPage:
+        """
+        Submit the Create Project dialog.
+
+        The app does not return to the list: handleCreateProject closes the dialog and
+        router.push()es to /projects/{id}, so the detail view is the landing page.
+        """
         page.modal_create_btn.click()
-        wait_until_true(lambda: not page.modal_create_btn.is_visible, max_wait_time=10)
+        detail_page = ProjectDetailPage(page.browser)
+        wait_until_true(lambda: detail_page.back_to_projects_btn.is_visible, max_wait_time=15)
+        return detail_page
+
+    @staticmethod
+    def back_to_projects(page: ProjectDetailPage) -> ProjectsPage:
+        page.back_to_projects_btn.click()
+        projects_page = ProjectsPage(page.browser)
+        wait_until_true(lambda: projects_page.search_input.is_visible, max_wait_time=10)
+        return projects_page
 
     @staticmethod
     def cancel_create_form(page: ProjectsPage) -> None:
@@ -39,5 +55,5 @@ class ProjectActions:
     def open_first_project(page: ProjectsPage) -> ProjectDetailPage:
         page.first_project.click()
         detail_page = ProjectDetailPage(page.browser)
-        wait_until_true(lambda: detail_page.add_test_case_btn.is_visible, max_wait_time=10)
+        wait_until_true(lambda: detail_page.back_to_projects_btn.is_visible, max_wait_time=10)
         return detail_page

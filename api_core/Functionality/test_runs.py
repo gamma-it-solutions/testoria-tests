@@ -62,9 +62,10 @@ class TestRuns:
 
     # Test Results
     def list_results(self, run_id: int) -> List[TestResult]:
+        # GET /test-runs/{id}/results returns a bare TestResultResponse[], not a paginated envelope.
         resp = self.api_client.send_get(f"{self.base_url}/api/v1/test-runs/{run_id}/results")
         if resp and resp.status_code == 200:
-            return [TestResult.from_dict(r) for r in resp.json().get("items", resp.json())]
+            return [TestResult.from_dict(r) for r in resp.json()]
         return []
 
     def submit_result(self, run_id: int, result: TestResult) -> Optional[TestResult]:

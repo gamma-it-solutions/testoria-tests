@@ -5,6 +5,11 @@ link to the ADR when there is one. Newest first.
 
 | Date | Decision | ADR / link |
 |------|----------|-----------|
+| 2026-08-09 | Page Objects/Actions model the app's real navigation: creating a project routes to `/projects/{id}`, so `ProjectActions.submit_create_form` returns a `ProjectDetailPage` and `back_to_projects` returns to the list. UI tests use timestamped names so a leaked row can't be mistaken for the one under test | plan-004 |
+| 2026-08-09 | Assertions and the reporter follow `api-testoria/docs/06-generated/endpoints.md` as the contract of record: run status `completed` (no `closed`), result status `no_run` (not `skipped`), `/test-runs/{id}/results` parsed as a bare list | plan-004 |
+| 2026-08-09 | `StaticData_{SITE}.json` is fully reproducible from `scripts/setup_automation_project.py` + `scripts/seed_test_cases.py`, including `project_default` — an environment reset is recovered by re-running them, not by hand-editing IDs | plan-004, TD-011 |
+| 2026-08-09 | Made marker selection authoritative: layer + domain markers on every main-stack test class, `--strict-markers` enabled, CI API job switched from path-based selection to `-m api` | plan-003, resolves TD-003 |
+| 2026-08-09 | Documented Kubernetes as a third execution surface (container image + `Job`/`CronJob`), alongside local venv and GitHub Actions; manifests documented, not yet committed | `03-engineering/kubernetes.md`, plan-002 |
 | 2026-06-29 | Adopted the numbered `docs/` structure (00-meta → 08-decisions) + 5-phase work cycle, mirrored from the shared repo convention | this docs tree |
 | 2026-06-29 | Proposed converging the standalone `tests/e2e/` stack onto `ui_core` + `ApiFacade` (one POM, one fixture set, one reporting path) | `02-architecture/decisions/ADR-003-converge-e2e-onto-ui-core.md` |
 | 2026-06-29 | Added GitHub Actions CI: API regression on push/PR, UI+E2E on main/nightly/dispatch; credentials via GitHub Secrets | `.github/workflows/tests.yml` |
