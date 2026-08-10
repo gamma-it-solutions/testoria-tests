@@ -32,6 +32,11 @@ class Element:
         self.page.type(self.locator, text, delay=delay)
 
     def get_text(self) -> str:
+        # Waits, like click/fill/type_text. It used to read through query_selector,
+        # which returns None immediately for an element that has not rendered yet
+        # and silently yielded "" — an empty string that then gets asserted against
+        # a real value. Failing on a missing element beats inventing a value for it.
+        self.wait_for_visible()
         el = self.page.query_selector(self.locator)
         return el.inner_text() if el else ""
 

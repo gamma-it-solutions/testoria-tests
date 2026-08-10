@@ -57,8 +57,12 @@ class ProjectDetailPage(BasePage):
         self.nav_dashboard = self.init_element('.nav-item:has-text("Dashboard")')
         self.nav_projects = self.init_element('.nav-item:has-text("Projects")')
 
-        # Header — the project name is the page <h1>
-        self.project_title = self.init_element('.page-header h1')
+        # Header — the project name is the page <h1>.
+        # Scoped to .project-detail-view on purpose: the Projects *list* uses the
+        # same `.page-header h1` markup for its own "Projects" heading, so an
+        # unscoped selector matches the page being navigated away from and any
+        # wait on it returns instantly against the wrong view.
+        self.project_title = self.init_element('.project-detail-view .page-header h1')
 
         # Action bar
         self.back_to_projects_btn = self.init_element('button[aria-label="Back to Projects"]')

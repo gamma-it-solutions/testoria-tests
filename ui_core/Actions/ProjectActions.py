@@ -28,10 +28,15 @@ class ProjectActions:
 
         The app does not return to the list: handleCreateProject closes the dialog and
         router.push()es to /projects/{id}, so the detail view is the landing page.
+
+        Readiness is the <h1>, not the action bar. "Back to Projects" renders
+        unconditionally, but the heading sits behind `v-if="currentProject"` — so
+        waiting on the button returns a page whose title is still empty, which is a
+        race the local environment is fast enough to hide and CI is not.
         """
         page.modal_create_btn.click()
         detail_page = ProjectDetailPage(page.browser)
-        wait_until_true(lambda: detail_page.back_to_projects_btn.is_visible, max_wait_time=15)
+        wait_until_true(lambda: detail_page.project_title.is_visible, max_wait_time=15)
         return detail_page
 
     @staticmethod
@@ -55,5 +60,6 @@ class ProjectActions:
     def open_first_project(page: ProjectsPage) -> ProjectDetailPage:
         page.first_project.click()
         detail_page = ProjectDetailPage(page.browser)
-        wait_until_true(lambda: detail_page.back_to_projects_btn.is_visible, max_wait_time=10)
+        # Same reason as submit_create_form: the heading, not the action bar.
+        wait_until_true(lambda: detail_page.project_title.is_visible, max_wait_time=10)
         return detail_page
