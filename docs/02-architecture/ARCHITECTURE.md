@@ -22,12 +22,18 @@ back into Testoria via the live reporter (see `docs/06-generated/reporter-map.md
 ```
 api_core/   — API client, resource groups (Functionality/), builders, data providers, enums
 ui_core/    — Playwright page objects (Pages/) and action helpers (Actions/)
-tests/      — Test cases, one subdirectory per domain; tests/e2e/ is the standalone E2E suite
+tests/      — Test cases, one subdirectory per domain
 utils/      — path_utils, test_helpers (wait_until_true, unpack_logger, setup_test_context)
 data/       — StaticData.py + StaticData_{SITE}.json (env IDs + node-id→case-id map)
-scripts/    — One-off setup/seeding scripts
+scripts/    — Setup/seeding scripts + k8s.sh (run the suite in a Pod)
+k8s/         — kind cluster config, PVC, and the API/UI Jobs
 reports/    — Test output (logs, screenshots, junit) — git-ignored
 ```
+
+Three execution surfaces, same suite: a local venv (`pytest`), GitHub Actions
+(`.github/workflows/tests.yml`), and a container in a Kubernetes Pod
+(`Dockerfile` + `k8s/`, driven by `scripts/k8s.sh` — see
+`docs/03-engineering/kubernetes.md`).
 
 Data flow for a UI test: `test → Action → Page Object (locators) → Element (Playwright) → browser`
 Data flow for an API test: `test → ff_client.<group> → ApiClient (requests) → backend`

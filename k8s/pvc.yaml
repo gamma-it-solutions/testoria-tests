@@ -1,0 +1,18 @@
+# Somewhere for reports/ to live that outlives the Pod. Everything conftest.py
+# writes (JUnit XML, per-test logs, failure screenshots) is gone with the Pod
+# otherwise — `kubectl logs` only ever shows stdout.
+#
+# ReadWriteOnce is enough: Jobs here run one at a time on one node. On a
+# multi-node cluster (EKS on EC2) two Jobs mounting this concurrently would be
+# pinned to the same node — switch to ReadWriteMany + EFS if that ever matters.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: testoria-reports
+  labels:
+    app: testoria-tests
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

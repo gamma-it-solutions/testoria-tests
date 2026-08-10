@@ -1,0 +1,70 @@
+# UI layer — Chromium needs two things the API Job doesn't:
+#
+#   1. A real /dev/shm. Kubernetes defaults it to 64MB; Chromium fills that and
+#      dies with opaque "Target closed" / "Browser closed unexpectedly" errors.
+#      A memory-backed emptyDir mounted over /dev/shm fixes it.
+#   2. Headroom. A container over limits.memory is OOMKilled by the kernel, which
+#      surfaces as a mid-test crash with no Python traceback.
+#
+# Note emptyDir{medium:Memory} counts against limits.memory — the 1Gi /dev/shm is
+# part of the 3Gi limit, not on top of it.
+#
+# Headless is already the default (--no-headless is opt-in in tests/conftest.py)
+# and there is no display server in the Pod, so never pass it here.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: testoria-ui-tests
+  labels:
+    app: testoria-tests
+    layer: ui
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 5400
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: testoria-tests
+        layer: ui
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: pytest
+          image: testoria-tests:0.1.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - "-m"
+            - "ui"
+            - "-v"
+            - "--junitxml=reports/junit/ui.xml"
+          env:
+            # A cold Pod's first SPA load (cold Chromium + cold DNS/TLS/CDN) can
+            # exceed the 30s default and fail the first UI test with a blank-page
+            # screenshot. Substituted from UI_WAIT_TIMEOUT_MS in k8s/config.env.
+            - name: UI_WAIT_TIMEOUT_MS
+              value: "60000"
+            # Extra Chromium flags; empty by default. See BROWSER_ARGS in k8s/config.env.
+            - name: BROWSER_ARGS
+              value: ""
+          envFrom:
+            - secretRef:
+                name: testoria-credentials
+          # Defaults mirror k8s/config.env; scripts/k8s.sh substitutes them at apply
+          # time from CPU_REQUEST / CPU_LIMIT / MEM_REQUEST / MEM_LIMIT.
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits:   { cpu: "2",    memory: "4Gi" }
+          volumeMounts:
+            - name: reports
+              mountPath: /app/reports
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: reports
+          persistentVolumeClaim:
+            claimName: testoria-reports
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

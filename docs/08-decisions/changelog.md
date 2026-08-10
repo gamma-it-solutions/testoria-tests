@@ -5,6 +5,10 @@ link to the ADR when there is one. Newest first.
 
 | Date | Decision | ADR / link |
 |------|----------|-----------|
+| 2026-08-09 | Kubernetes became a real execution surface, not just a documented one: `Dockerfile`, `k8s/` and `scripts/k8s.sh` committed and both Jobs verified green on a local kind cluster | plan-005, resolves TD-007 |
+| 2026-08-09 | One manifest set serves local and remote clusters — `imagePullPolicy: IfNotPresent` (the only policy valid both side-loaded and registry-pulled) plus an `IMAGE` override, so the EC2/EKS path is the same commands with two env vars | plan-005, `03-engineering/kubernetes.md` §0 |
+| 2026-08-09 | Non-secret run settings (CPU/memory limits, `/dev/shm`, timeouts) live in committed `k8s/config.env` with env-var precedence; credentials stay in `.env` and reach the Pod only as a Secret | plan-005 |
+| 2026-08-09 | Containerized UI runs assert the SPA actually mounted and retry the login navigation with a back-off, rather than trusting `goto()` — `net::ERR_NETWORK_CHANGED` in a Pod otherwise fails ~50% of Job runs as a fake selector bug | plan-005, TD-012 |
 | 2026-08-09 | Page Objects/Actions model the app's real navigation: creating a project routes to `/projects/{id}`, so `ProjectActions.submit_create_form` returns a `ProjectDetailPage` and `back_to_projects` returns to the list. UI tests use timestamped names so a leaked row can't be mistaken for the one under test | plan-004 |
 | 2026-08-09 | Assertions and the reporter follow `api-testoria/docs/06-generated/endpoints.md` as the contract of record: run status `completed` (no `closed`), result status `no_run` (not `skipped`), `/test-runs/{id}/results` parsed as a bare list | plan-004 |
 | 2026-08-09 | `StaticData_{SITE}.json` is fully reproducible from `scripts/setup_automation_project.py` + `scripts/seed_test_cases.py`, including `project_default` — an environment reset is recovered by re-running them, not by hand-editing IDs | plan-004, TD-011 |

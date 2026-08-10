@@ -1,5 +1,5 @@
 from playwright.sync_api import Browser, Page, BrowserContext
-from ui_core.Pages.Element import Element
+from ui_core.Pages.Element import Element, DEFAULT_WAIT_TIMEOUT_MS
 
 
 class BasePage:
@@ -15,6 +15,10 @@ class BasePage:
                 ignore_https_errors=True,
             )
             instance.page: Page = instance.context.new_page()
+            # goto(wait_until="networkidle") carries Playwright's own 30s navigation
+            # budget, which a cold container can blow through on the first SPA load.
+            # Same knob as Element's visibility wait — see UI_WAIT_TIMEOUT_MS there.
+            instance.page.set_default_navigation_timeout(DEFAULT_WAIT_TIMEOUT_MS)
             instance.page.add_init_script(
                 "Object.defineProperty(navigator, 'webdriver', { get: () => undefined });"
             )

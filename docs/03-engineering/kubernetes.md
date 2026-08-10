@@ -11,6 +11,75 @@ Local runs are documented in `docs/00-meta/CONTRIBUTING.md`; the GitHub Actions 
 
 ---
 
+## 0. Quick start — run the suite in a Pod on a local cluster
+
+Everything in this guide is committed: `Dockerfile`, `.dockerignore`, `k8s/*.yaml`, and
+`scripts/k8s.sh` which ties them together. From a clean machine you need only Docker,
+`kubectl`, and [kind](https://kind.sigs.k8s.io/):
+
+```bash
+./scripts/k8s.sh up        # create the local kind cluster (context: kind-testoria)
+./scripts/k8s.sh build     # build testoria-tests:0.1.0
+./scripts/k8s.sh load      # side-load the image into the cluster (no registry needed)
+./scripts/k8s.sh deploy    # namespace + Secret from .env + PVC for reports
+./scripts/k8s.sh api       # run the API layer as a Job; streams logs, exits with its result
+./scripts/k8s.sh ui        # run the UI layer (Chromium headless in-Pod)
+./scripts/k8s.sh reports   # copy reports/ off the PVC to ./reports-k8s/
+./scripts/k8s.sh down      # delete the cluster
+```
+
+`./scripts/k8s.sh all` chains build → load → deploy → api → ui.
+
+### Resource limits and other settings
+
+Non-secret settings live in **`k8s/config.env`** (committed). Credentials stay in `.env` and reach
+the Pod as a Secret — the two files never mix.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CPU_REQUEST` / `CPU_LIMIT` | `500m` / `2` | Reserved vs. hard ceiling. Exceeding the limit only throttles. |
+| `MEM_REQUEST` / `MEM_LIMIT` | `1Gi` / `4Gi` | Exceeding the limit is an **OOMKill**, not a test failure — it surfaces as a mid-test crash with no Python traceback. |
+| `SHM_SIZE` | `1Gi` | Chromium's `/dev/shm` (UI Job). Memory-backed, so it counts **against** `MEM_LIMIT`, not on top of it. |
+| `IMAGE` | `testoria-tests:0.1.0` | Bare name → side-loaded into kind; with a registry host → pushed. |
+| `NS`, `KIND_CLUSTER` | `testoria-tests`, `testoria` | Namespace and local cluster name. |
+
+Precedence is **environment variable > `k8s/config.env` > built-in default**, so a one-off needs no
+edit:
+
+```bash
+MEM_LIMIT=8Gi CPU_LIMIT=4 ./scripts/k8s.sh ui
+```
+
+The values are substituted into the Job manifests at apply time. The literals committed in
+`k8s/job-*.yaml` are kept valid and in sync with the defaults, so `kubectl apply -f
+k8s/job-api.yaml` still works on its own without the script.
+
+> Keep `SHM_SIZE` comfortably below `MEM_LIMIT`. A 4Gi limit with a 1Gi `/dev/shm` leaves Chromium
+> 3Gi of actual heap; setting them equal guarantees an OOMKill the moment the browser starts.
+
+> **Context safety.** The script refuses to act on any context that is not `kind-*` unless you
+> pass `ALLOW_REMOTE=1`. That guard is deliberate: a developer machine here already carries a
+> context pointing at a shared remote cluster, and a stray `kubectl apply` against it is
+> expensive to undo.
+
+### Running it on a real cluster later (k3s/EKS on an EC2 box)
+
+The manifests are cluster-agnostic — the only things that change are the image reference and the
+context. `imagePullPolicy: IfNotPresent` is what makes one file work both side-loaded and pulled
+from a registry.
+
+```bash
+K8S_CONTEXT=my-eks ALLOW_REMOTE=1 \
+IMAGE=123456789012.dkr.ecr.eu-west-1.amazonaws.com/testoria-tests:0.1.0 \
+  ./scripts/k8s.sh build load deploy api
+```
+
+`load` switches from `kind load docker-image` to `docker push` as soon as `IMAGE` carries a
+registry host, and `down` deletes the namespace instead of the cluster. Sections 1–13 below
+explain what each object does and how to debug it.
+
+---
+
 ## 1. Kubernetes in ten minutes (for this suite)
 
 ### 1.1 The mental model
@@ -614,6 +683,38 @@ reporter plus `kubectl logs`.
 | `Target page/context/browser has been closed` | 64 MB `/dev/shm` | Add the `dshm` `emptyDir` from §6 |
 | `Evicted` | Node under disk/memory pressure | Set `requests` realistically; clean old Jobs and PVC contents |
 | Logs stop mid-run, Pod restarted | `restartPolicy: OnFailure` + a retry | Jobs must use `restartPolicy: Never` with `backoffLimit: 0` here — a retry re-creates data and opens a second Testoria run |
+| First UI test fails, screenshot is a **blank page**, log shows only "Login user:" | `net::ERR_NETWORK_CHANGED` — see below | Already handled by `BaseActions._open_login_page`; if it resurfaces, raise `attempts` / `NETWORK_SETTLE_DELAY_S` |
+
+### `net::ERR_NETWORK_CHANGED` on the first navigation
+
+Measured on kind (plan-005): the **first** Chromium launched in a fresh Pod hit this on roughly
+half of all Job runs. It lands in two different ways, which is why one fix alone wasn't enough:
+
+1. `page.goto()` raises `net::ERR_NETWORK_CHANGED` outright, or
+2. `goto()` returns **OK** — the 975-byte HTML shell is served — but the SPA's JS bundles are
+   dropped, so Vue never mounts. Every locator then times out against a blank page, and the
+   failure looks like a bad selector.
+
+Diagnosis came from a throwaway Pod that ran the same navigation while logging `requestfailed`
+and console events:
+
+```
+REQFAIL https://testoria.gammait.net/assets/axios-*.js     :: net::ERR_NETWORK_CHANGED
+REQFAIL https://testoria.gammait.net/assets/primevue-*.js  :: net::ERR_NETWORK_CHANGED
+```
+
+Three things were measured, in order:
+
+- **Raising the timeout to 60s: no effect.** It is not a slow load, it is a dropped one.
+- **Retrying immediately: no effect on case 1.** Back-to-back attempts all raise within ~2s.
+- **Retrying with a back-off: fixes it.** Chromium needs wall-clock time to settle its network
+  state. `_open_login_page` now makes 3 attempts with a 3s, then 6s pause, and asserts the app
+  actually mounted rather than trusting `goto()`'s return. **8/8 consecutive Job runs green**,
+  against ~50% failure before.
+
+`--disable-features=AsyncDns --disable-background-networking` was also tried (via the
+`BROWSER_ARGS` knob, which remains available in `k8s/config.env`): it reduced but did not
+eliminate the failures, so it is **not** enabled by default.
 
 Universal first three commands:
 
@@ -640,21 +741,25 @@ are for resets.
 
 ---
 
-## 13. Suggested repo layout
+## 13. Repo layout
 
-Nothing in this list exists in the repo yet (see **TD-007**) — create the files as you work through
-the guide:
+These files are committed (plan-005 resolved **TD-007**):
 
 ```
-Dockerfile
-.dockerignore
+Dockerfile              # playwright/python:v1.51.0-noble + requirements; ENTRYPOINT pytest
+.dockerignore           # excludes .env, venv/, reports/, .git/
+scripts/k8s.sh          # up | build | load | deploy | api | ui | all | reports | status | down
 k8s/
-├── pvc.yaml
-├── job-api.yaml
-├── job-ui.yaml
-├── job-e2e.yaml
-└── cronjob-nightly.yaml
+├── config.env          # non-secret settings: CPU/MEM limits, SHM_SIZE, IMAGE, NS
+├── kind-cluster.yaml   # local single-node cluster (context kind-testoria)
+├── pvc.yaml            # 1Gi RWO for reports/
+├── job-api.yaml        # pytest -m api
+└── job-ui.yaml         # pytest -m ui  (+ memory-backed /dev/shm)
 ```
+
+Still to write when needed: `job-e2e.yaml` (the `tests/e2e` suite lives on
+`Manual_scenarios_1`, not `main`) and `cronjob-nightly.yaml` (§9) — note that a scheduled run
+posts a Testoria run per execution, so decide the retention story first.
 
 `ConfigMap` and `Secret` stay out of the repo — create them with `kubectl create` (§4) so no
 credential is ever committed.

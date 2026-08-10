@@ -1,0 +1,18 @@
+# Local disposable cluster for running the suite in a Pod.
+#   kind create cluster --config k8s/kind-cluster.yaml
+# Creates the context `kind-testoria`. Nothing else on this machine is touched,
+# and `kind delete cluster --name testoria` removes every trace.
+#
+# Single node on purpose: the suite is a batch workload, not a service, so there
+# is nothing to schedule across nodes. kind ships a default StorageClass
+# (`standard`, rancher local-path) which backs k8s/pvc.yaml.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: testoria
+nodes:
+  - role: control-plane
+    # Reports land on the PVC inside the node container; this mount also exposes
+    # them on the host at ./reports-k8s/ so they survive `kind delete cluster`.
+    extraMounts:
+      - hostPath: ./reports-k8s
+        containerPath: /var/local-path-provisioner

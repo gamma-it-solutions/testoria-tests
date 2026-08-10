@@ -1,4 +1,13 @@
+import os
 from typing import Optional
+
+# Default budget for "wait until this element is visible".
+#
+# 30s is right for a warm local browser. A cold container (fresh Chromium, cold
+# DNS/TLS, first fetch of the SPA bundle) can exceed it on the very first page
+# load — the symptom is a blank-page screenshot after goto(networkidle) returned.
+# k8s/job-ui.yaml raises this via the environment rather than slowing local runs.
+DEFAULT_WAIT_TIMEOUT_MS = int(os.getenv("UI_WAIT_TIMEOUT_MS", "30000"))
 
 
 class Element:
@@ -6,7 +15,8 @@ class Element:
         self.locator = locator
         self.page = page
 
-    def wait_for_visible(self, timeout_ms: int = 30000) -> None:
+    def wait_for_visible(self, timeout_ms: Optional[int] = None) -> None:
+        timeout_ms = DEFAULT_WAIT_TIMEOUT_MS if timeout_ms is None else timeout_ms
         self.page.wait_for_selector(self.locator, state="visible", timeout=timeout_ms)
 
     def click(self, force: bool = False) -> None:

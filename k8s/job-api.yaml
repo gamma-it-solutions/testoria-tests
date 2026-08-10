@@ -1,0 +1,51 @@
+# API layer — no browser, so no /dev/shm and modest memory.
+#   kubectl -n testoria-tests apply -f k8s/job-api.yaml
+#
+# `image:` is deliberately a bare name+tag so the same file works side-loaded
+# (kind/minikube/microk8s) and from a registry (ECR on EC2). scripts/k8s-local.sh
+# rewrites it when IMAGE is set. imagePullPolicy MUST stay IfNotPresent: it is the
+# only policy that works for both, because Always forces a registry round-trip
+# that a side-loaded image cannot satisfy (-> ImagePullBackOff).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: testoria-api-tests
+  labels:
+    app: testoria-tests
+    layer: api
+spec:
+  backoffLimit: 0                 # a failing suite is a result, not a transient error
+  activeDeadlineSeconds: 3600     # hard kill after 1h so a hung run can't squat the namespace
+  ttlSecondsAfterFinished: 86400  # Job + Pod self-delete 24h after finishing
+  template:
+    metadata:
+      labels:
+        app: testoria-tests
+        layer: api
+    spec:
+      restartPolicy: Never        # Jobs allow only Never or OnFailure
+      containers:
+        - name: pytest
+          image: testoria-tests:0.1.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - "-m"
+            - "api"
+            - "-v"
+            - "--junitxml=reports/junit/api.xml"
+          envFrom:
+            - secretRef:
+                name: testoria-credentials
+          # Defaults mirror k8s/config.env; scripts/k8s.sh substitutes them at apply
+          # time from CPU_REQUEST / CPU_LIMIT / MEM_REQUEST / MEM_LIMIT. The literal
+          # values are kept valid so `kubectl apply -f` works on this file directly.
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits:   { cpu: "2",    memory: "4Gi" }
+          volumeMounts:
+            - name: reports
+              mountPath: /app/reports
+      volumes:
+        - name: reports
+          persistentVolumeClaim:
+            claimName: testoria-reports

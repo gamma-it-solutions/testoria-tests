@@ -1,0 +1,22 @@
+# Credentials never enter an image layer — they arrive as a Kubernetes Secret.
+# load_dotenv() in tests/conftest.py is a no-op when no .env exists, so the suite
+# falls back to real environment variables, which is exactly what the Pod injects.
+.env
+.env.*
+
+venv/
+reports/
+reports-k8s/
+.git/
+.github/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+.vscode/
+.idea/
+.claude/
+docs/
+k8s/
+*.md
+!README.md

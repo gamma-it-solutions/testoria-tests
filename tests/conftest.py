@@ -64,8 +64,11 @@ def setup(project_root: Path) -> Iterator[Tuple[Users, str, ApiFacade, Any]]:
 @pytest.fixture(scope="function")
 def browser(request: Any) -> Iterator[Any]:
     headless = not request.config.getoption("--no-headless")
+    # Extra Chromium flags, space-separated. Empty locally; k8s/job-ui.yaml sets
+    # container-specific ones (see BROWSER_ARGS in k8s/config.env).
+    browser_args = os.getenv("BROWSER_ARGS", "").split()
     with sync_playwright() as p:
-        br = p.chromium.launch(headless=headless)
+        br = p.chromium.launch(headless=headless, args=browser_args)
         try:
             yield br
         finally:
