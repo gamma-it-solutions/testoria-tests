@@ -130,7 +130,8 @@ jobs:
       # an unchanged resubmit writes no history row.
       - name: Upload results to Testoria
         if: always()
-        run: scripts/upload_results.sh reports/junit/api.xml "CI #${{ github.run_number }} api (${{ github.ref_name }})"
+        run: |
+          scripts/upload_results.sh reports/junit/api.xml "CI #${{ github.run_number }} api (${{ github.ref_name }})"
 
       - name: Summarise results
         if: always()
@@ -214,7 +215,8 @@ jobs:
       # an unchanged resubmit writes no history row.
       - name: Upload results to Testoria
         if: always()
-        run: scripts/upload_results.sh reports/junit/ui.xml "CI #${{ github.run_number }} ui (${{ github.ref_name }})"
+        run: |
+          scripts/upload_results.sh reports/junit/ui.xml "CI #${{ github.run_number }} ui (${{ github.ref_name }})"
 
       - name: Summarise results
         if: always()
