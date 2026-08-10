@@ -44,6 +44,16 @@
     "tests/users/test_users.py::TestUsersAPI::test_list_users_returns_results": 64,
     "tests/users/test_users.py::TestUsersAPI::test_update_own_user_email": 65,
     "tests/users/test_users.py::TestUsersAPI::test_delete_user_removes_from_list": 66,
-    "tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal": 67
+    "tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal": 67,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.LOW]": 721,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.MEDIUM]": 722,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.HIGH]": 723,
+    "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.CRITICAL]": 724,
+    "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_submit_result_statuses[ResultStatus.PASSED]": 725,
+    "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_submit_result_statuses[ResultStatus.FAILED]": 726,
+    "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_submit_result_statuses[ResultStatus.BLOCKED]": 727,
+    "tests/users/test_users.py::TestUsersAPI::test_create_user_all_roles[UserRole.TESTER]": 728,
+    "tests/users/test_users.py::TestUsersAPI::test_create_user_all_roles[UserRole.ADMIN]": 729,
+    "tests/users/test_users.py::TestUsersAPI::test_create_user_all_roles[UserRole.READ_ONLY]": 730
   }
 }

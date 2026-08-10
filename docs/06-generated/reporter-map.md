@@ -127,11 +127,12 @@ Define the case in `scripts/seed_test_cases.py` under the matching suite key and
 (re-runs are idempotent; existing node IDs are skipped). Tests not in the map run normally
 but are not reported.
 
-**Parametrized tests are not reportable.** Their node IDs carry a `[param]` suffix
-(`...::test_create_user_all_roles[UserRole.TESTER]`) that no single case ID can represent, so
-the lookup misses and the result is dropped — see tech-debt TD-010. Currently unmapped for
-this reason: `test_create_user_all_roles`, `test_submit_result_statuses`,
-`test_create_test_case_all_priorities`.
+**Parametrized tests get one case per variant** (plan-008, closing TD-010). The node ID's
+`[param]` suffix is part of the map key and of `automation_id`, so
+`...::test_create_user_all_roles[UserRole.TESTER]` and `[UserRole.ADMIN]` report
+independently. Collapsing them onto a single case was rejected: last-write-wins would let a
+passing variant mask a failing one. Add a new variant the same way as any other test — list
+it in `scripts/seed_test_cases.py` and re-run the seeder.
 
 ## Rebuilding after an environment reset
 

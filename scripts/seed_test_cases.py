@@ -220,6 +220,59 @@ TEST_CASE_CASES = [
              "GET /api/v1/test-cases/{id} returns 404 or null"),
         ),
     ),
+    # Parametrized tests: one case per variant (plan-008 / TD-010).
+    # The pytest node id carries the '[param]' suffix, and JUnit XML keeps it in
+    # the `name` attribute, so `automation_id` matching resolves each variant
+    # independently. Collapsing them onto one case was the alternative — rejected
+    # because last-write-wins would let a passing variant mask a failing one.
+    (
+        "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.LOW]",
+        "Create test case with priority Low",
+        "medium", "automated",
+        "User is authenticated as admin; a project and suite exist",
+        _steps(
+            ("POST /api/v1/projects/{id}/test-cases with priority='low'",
+             "Test case is created with a valid id"),
+            ("Verify the returned priority",
+             "priority field equals 'low'"),
+        ),
+    ),
+    (
+        "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.MEDIUM]",
+        "Create test case with priority Medium",
+        "medium", "automated",
+        "User is authenticated as admin; a project and suite exist",
+        _steps(
+            ("POST /api/v1/projects/{id}/test-cases with priority='medium'",
+             "Test case is created with a valid id"),
+            ("Verify the returned priority",
+             "priority field equals 'medium'"),
+        ),
+    ),
+    (
+        "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.HIGH]",
+        "Create test case with priority High",
+        "medium", "automated",
+        "User is authenticated as admin; a project and suite exist",
+        _steps(
+            ("POST /api/v1/projects/{id}/test-cases with priority='high'",
+             "Test case is created with a valid id"),
+            ("Verify the returned priority",
+             "priority field equals 'high'"),
+        ),
+    ),
+    (
+        "tests/test_cases/test_test_cases.py::TestTestCasesAPI::test_create_test_case_all_priorities[Priority.CRITICAL]",
+        "Create test case with priority Critical",
+        "medium", "automated",
+        "User is authenticated as admin; a project and suite exist",
+        _steps(
+            ("POST /api/v1/projects/{id}/test-cases with priority='critical'",
+             "Test case is created with a valid id"),
+            ("Verify the returned priority",
+             "priority field equals 'critical'"),
+        ),
+    ),
 ]
 
 TEST_RUN_CASES = [
@@ -265,6 +318,47 @@ TEST_RUN_CASES = [
              "Wizard advances to the final step"),
             ("Submit the wizard",
              "Run is created; take a screenshot of the confirmation or run detail"),
+        ),
+    ),
+    # Parametrized tests: one case per variant (plan-008 / TD-010).
+    # The pytest node id carries the '[param]' suffix, and JUnit XML keeps it in
+    # the `name` attribute, so `automation_id` matching resolves each variant
+    # independently. Collapsing them onto one case was the alternative — rejected
+    # because last-write-wins would let a passing variant mask a failing one.
+    (
+        "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_submit_result_statuses[ResultStatus.PASSED]",
+        "Submit test result with status passed",
+        "high", "automated",
+        "User is authenticated as admin; a run with at least one case exists",
+        _steps(
+            ("POST /api/v1/test-runs/{id}/results with status='passed'",
+             "Result is created and returned"),
+            ("Verify the persisted status",
+             "status field equals 'passed'"),
+        ),
+    ),
+    (
+        "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_submit_result_statuses[ResultStatus.FAILED]",
+        "Submit test result with status failed",
+        "high", "automated",
+        "User is authenticated as admin; a run with at least one case exists",
+        _steps(
+            ("POST /api/v1/test-runs/{id}/results with status='failed'",
+             "Result is created and returned"),
+            ("Verify the persisted status",
+             "status field equals 'failed'"),
+        ),
+    ),
+    (
+        "tests/test_runs/test_test_runs.py::TestTestRunsAPI::test_submit_result_statuses[ResultStatus.BLOCKED]",
+        "Submit test result with status blocked",
+        "high", "automated",
+        "User is authenticated as admin; a run with at least one case exists",
+        _steps(
+            ("POST /api/v1/test-runs/{id}/results with status='blocked'",
+             "Result is created and returned"),
+            ("Verify the persisted status",
+             "status field equals 'blocked'"),
         ),
     ),
 ]
@@ -405,9 +499,53 @@ USER_CASES = [
              "Response is 204 No Content (soft delete sets deleted_at)"),
         ),
     ),
-    # test_create_user_all_roles is parametrized and is deliberately not seeded: the
-    # reporter maps exact pytest node ids, and a parametrized id carries a '[param]'
-    # suffix that no single case can represent (see tech-debt TD-010).
+    # Parametrized tests: one case per variant (plan-008 / TD-010).
+    # The pytest node id carries the '[param]' suffix, and JUnit XML keeps it in
+    # the `name` attribute, so `automation_id` matching resolves each variant
+    # independently. Collapsing them onto one case was the alternative — rejected
+    # because last-write-wins would let a passing variant mask a failing one.
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_create_user_all_roles[UserRole.TESTER]",
+        "Create user with role Tester",
+        "high", "automated",
+        "User is authenticated as admin",
+        _steps(
+            ("POST /api/v1/users with role='tester'",
+             "User is created with a valid id"),
+            ("Verify the returned role",
+             "role field equals 'tester'"),
+            ("Delete the created user",
+             "User is soft-deleted"),
+        ),
+    ),
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_create_user_all_roles[UserRole.ADMIN]",
+        "Create user with role Admin",
+        "high", "automated",
+        "User is authenticated as admin",
+        _steps(
+            ("POST /api/v1/users with role='admin'",
+             "User is created with a valid id"),
+            ("Verify the returned role",
+             "role field equals 'admin'"),
+            ("Delete the created user",
+             "User is soft-deleted"),
+        ),
+    ),
+    (
+        "tests/users/test_users.py::TestUsersAPI::test_create_user_all_roles[UserRole.READ_ONLY]",
+        "Create user with role Read Only",
+        "high", "automated",
+        "User is authenticated as admin",
+        _steps(
+            ("POST /api/v1/users with role='read_only'",
+             "User is created with a valid id"),
+            ("Verify the returned role",
+             "role field equals 'read_only'"),
+            ("Delete the created user",
+             "User is soft-deleted"),
+        ),
+    ),
     (
         "tests/users/test_users.py::TestUsersUI::test_create_user_via_ui_modal",
         "Create user via UI modal form",
