@@ -11,10 +11,16 @@ How this suite reports its own results back into Testoria. Synced with `tests/co
    (`[testoria-reporter] DISABLED …`) with the command to rebuild the static data — silence used
    to look identical to success.
 2. It creates a Testoria run (`TestRunBuilder().with_name(...).with_environment(site)`) and
-   attaches all mapped case IDs via `set_run_cases`. The run id and URL are printed
+   attaches **only the cases for the tests this session selected** — captured post-deselection
+   by `pytest_collection_modifyitems(trylast=True)`. The run id and URL are logged
    (`[testoria-reporter] run <id> — <url>`) **and** written to
    `reports/testoria_run_id.txt`, which is what `scripts/ci_summary.py` links from the CI job
-   summary.
+   summary. If nothing selected is mapped, no run is created at all.
+
+   *Scoping matters for more than tidiness.* Attaching the full map made `-m api` report 23/27
+   and `-m ui` 3/27 permanently — and `pass_rate` feeds the project dashboard, `/projects/stats`
+   and the Reports KPI, so every aggregate containing an automation run was skewed. A green
+   layer run now reports `1.0`.
 3. **Per test** — `pytest_runtest_logreport` fires on the `call` phase, looks up the test's
    node ID in the case map, maps the outcome to `passed` / `failed` / `no_run`, builds a
    comment (captured log + traceback on failure), and submits it via
@@ -23,7 +29,30 @@ How this suite reports its own results back into Testoria. Synced with `tests/co
    and `skipped` is a compat shim it normalises away.)
 4. **On teardown of `browser`** — a full-page screenshot is captured and, if a `result_id`
    exists for the test, uploaded as an attachment.
-5. **Session end** — `testoria_run` closes the run.
+5. **Session end** — `testoria_run` closes the run, **reads it back** to confirm it reached
+   `completed`, and logs a one-line summary:
+
+   ```
+   [testoria-reporter] run 276 finished — status=completed, 4 result(s) uploaded, 0 dropped
+   ```
+
+## Failures are reported, never swallowed
+
+A result submission is retried once; if it still fails the test is named and counted:
+
+```
+[testoria-reporter] WARNING dropped result for test_reports_page_loads_with_export_buttons (case 61) — API returned no result object
+[testoria-reporter] WARNING 1 result(s) were NOT uploaded: test_reports_page_loads_with_export_buttons
+```
+
+This matters because `submit_result` returns `None` on any non-2xx instead of raising, and the
+old handler wrapped it in `except Exception: pass`. A transient error lost a result with nothing
+recording the loss — CI #52 uploaded 3 results for 4 passing tests and looked perfectly healthy.
+The close is likewise retried and verified rather than assumed.
+
+Diagnostics are **logged**, not printed: pytest captures fixture stdout and replays it only on
+failure, so a `print` is invisible on exactly the green runs where "did my results upload?" is
+the question. `pytest.ini` sets `log_cli=true`, so the logger reaches the terminal.
 
 ## Where results end up
 

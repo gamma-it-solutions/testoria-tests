@@ -50,11 +50,13 @@ class TestRuns:
         return resp.json() if resp and resp.status_code == 200 else None
 
     def set_run_cases(self, run_id: int, test_case_ids: List[int]) -> bool:
+        # The endpoint answers 204, not 200 — checking only for 200 made this
+        # return False on every successful call.
         resp = self.api_client.send_put(
             f"{self.base_url}/api/v1/test-runs/{run_id}/cases",
             json={"test_case_ids": test_case_ids},
         )
-        return resp is not None and resp.status_code == 200
+        return resp is not None and resp.status_code in (200, 204)
 
     def get_run_with_cases(self, run_id: int) -> Optional[dict]:
         resp = self.api_client.send_get(f"{self.base_url}/api/v1/test-runs/{run_id}/cases")

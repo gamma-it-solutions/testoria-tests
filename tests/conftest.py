@@ -1,5 +1,6 @@
 import logging
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional, Tuple
@@ -23,6 +24,37 @@ _run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
 # Shared state for the Testoria live reporter.
 # Populated by the testoria_run session fixture; consumed by pytest_runtest_logreport.
 _reporter: dict = {}
+
+# Node IDs that survived collection *and* deselection, filled by
+# pytest_collection_modifyitems below. The run's case set is scoped to these so a
+# `-m ui` session doesn't open a run carrying every API case as `no_run`.
+_collected_node_ids: list = []
+
+
+_reporter_log = logging.getLogger("testoria-reporter")
+
+
+def _report(message: str) -> None:
+    """
+    Reporter diagnostics.
+
+    Logged, not printed: pytest captures fixture stdout and replays it only when
+    something fails, so a `print` here is invisible on exactly the green runs where
+    "did my results upload?" needs answering. pytest.ini sets log_cli=true at INFO,
+    so the logger reaches the terminal either way.
+    """
+    # The prefix goes in the message, not the logger name: pytest.ini's log_format
+    # prints only asctime + message, so a bare logger name would not be greppable.
+    _reporter_log.warning(f"[testoria-reporter] {message}")
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(session, config, items) -> None:
+    # trylast: marker deselection (-m) mutates `items` in another implementation of
+    # this same hook, so running last is what makes this the *selected* set rather
+    # than everything collected.
+    _collected_node_ids.clear()
+    _collected_node_ids.extend(item.nodeid for item in items)
 
 
 def pytest_addoption(parser):
@@ -134,8 +166,8 @@ def logger(request: Any) -> Iterator[Tuple[logging.Logger, Callable]]:
 @pytest.fixture(scope="session", autouse=True)
 def testoria_run(setup: Any) -> Iterator[Optional[int]]:
     """
-    Creates a Testoria test run at the start of the session, attaches all
-    known automation test cases, and closes the run when the session ends.
+    Creates a Testoria test run at the start of the session, attaches the cases
+    for the tests this session actually selected, and closes the run at the end.
     Results are submitted in real time by pytest_runtest_logreport below.
     """
     users, link, ff_client, static_data = setup
@@ -160,6 +192,19 @@ def testoria_run(setup: Any) -> Iterator[Optional[int]]:
         yield None
         return
 
+    # Only the cases for tests this session selected. Attaching the full map made
+    # every run look two-thirds unexecuted — `-m api` sat at 23/27 and `-m ui` at
+    # 3/27 forever — and pass_rate feeds the dashboard, project stats and the
+    # Reports KPI, so the noise propagated well beyond this project.
+    session_cases = [case_map[nid] for nid in _collected_node_ids if nid in case_map]
+    if not session_cases:
+        _report(
+            f"no mapped test cases among the {len(_collected_node_ids)} selected tests — "
+            "skipping run creation rather than opening an empty run"
+        )
+        yield None
+        return
+
     site = os.getenv("ACTUAL_SITE", "FEATURE").upper()
     # RUN_LABEL ties the Testoria run back to whatever produced it — a CI build, a
     # k8s Job, a laptop. Optional: unset locally, the name is unchanged.
@@ -176,19 +221,23 @@ def testoria_run(setup: Any) -> Iterator[Optional[int]]:
     )
     created = ff_client.test_runs.create_run(project_id, run)
     if not created:
+        _report(f"could not create a run in project {project_id} — results will not be uploaded")
         yield None
         return
 
-    ff_client.test_runs.set_run_cases(created.id, list(case_map.values()))
+    if not ff_client.test_runs.set_run_cases(created.id, session_cases):
+        _report(f"run {created.id}: failed to attach {len(session_cases)} cases")
 
     _reporter["ff_client"] = ff_client
     _reporter["run_id"] = created.id
     _reporter["case_map"] = case_map
+    _reporter["submitted"] = 0
+    _reporter["dropped"] = []
 
     # Publish the run id so any surface can link to it: CI reads this file to build
     # the step summary, and the printed line makes it greppable in raw job logs.
     run_url = f"{link.rstrip('/')}/test-runs/{created.id}"
-    print(f"\n[testoria-reporter] run {created.id} — {run_url}\n", flush=True)
+    _report(f"run {created.id} — {run_url} ({len(session_cases)} cases)")
     try:
         id_file = get_project_directory("reports") / "testoria_run_id.txt"
         id_file.parent.mkdir(parents=True, exist_ok=True)
@@ -198,7 +247,30 @@ def testoria_run(setup: Any) -> Iterator[Optional[int]]:
 
     yield created.id
 
-    ff_client.test_runs.close_run(created.id)
+    submitted = _reporter.get("submitted", 0)
+    dropped = _reporter.get("dropped", [])
+
+    # Close, then read the run back. close_run only reports transport success; the
+    # runs left stuck at 'active' after failing CI builds had no evidence attached
+    # to them precisely because this return value used to be discarded.
+    status = "unknown"
+    for attempt in range(2):
+        ff_client.test_runs.close_run(created.id)
+        fetched = ff_client.test_runs.get_run(created.id)
+        status = getattr(fetched, "status", "unknown") if fetched else "unreadable"
+        if status == "completed":
+            break
+        if attempt == 0:
+            time.sleep(2)
+
+    if status != "completed":
+        _report(f"WARNING run {created.id} did not reach 'completed' (status={status!r})")
+    if dropped:
+        _report(f"WARNING {len(dropped)} result(s) were NOT uploaded: {', '.join(dropped)}")
+    _report(
+        f"run {created.id} finished — status={status}, "
+        f"{submitted} result(s) uploaded, {len(dropped)} dropped"
+    )
     _reporter.clear()
 
 
@@ -248,9 +320,25 @@ def pytest_runtest_logreport(report: Any) -> None:
     comment = _build_comment(report)
 
     result = TestResult(test_case_id=tc_id, status=status, comment=comment)
-    try:
-        submitted = ff_client.test_runs.submit_result(run_id, result)
-        if submitted and submitted.id:
-            _reporter.setdefault("result_ids", {})[report.nodeid] = submitted.id
-    except Exception:
-        pass
+    test_name = report.nodeid.split("::")[-1]
+
+    # Retry once, then say so. submit_result returns None on any non-2xx rather
+    # than raising, and this used to swallow both that and real exceptions — a
+    # transient error lost a result with nothing anywhere recording the loss
+    # (CI #52 reported 3 results for 4 passing tests).
+    last_error: Optional[str] = None
+    for attempt in range(2):
+        try:
+            submitted = ff_client.test_runs.submit_result(run_id, result)
+            if submitted and submitted.id:
+                _reporter.setdefault("result_ids", {})[report.nodeid] = submitted.id
+                _reporter["submitted"] = _reporter.get("submitted", 0) + 1
+                return
+            last_error = "API returned no result object"
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        if attempt == 0:
+            time.sleep(1)
+
+    _report(f"WARNING dropped result for {test_name} (case {tc_id}) — {last_error}")
+    _reporter.setdefault("dropped", []).append(test_name)
