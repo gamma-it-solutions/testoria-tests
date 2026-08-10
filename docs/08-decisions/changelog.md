@@ -5,6 +5,7 @@ link to the ADR when there is one. Newest first.
 
 | Date | Decision | ADR / link |
 |------|----------|-----------|
+| 2026-08-10 | Detail-page readiness waits on the scoped `<h1>` (`.project-detail-view .page-header h1`), not the always-rendered action bar, and `Element.get_text()` now waits like every other accessor instead of returning `""` for an unrendered element | plan-006 follow-up, first CI run |
 | 2026-08-10 | Dropped the `tests/e2e` CI step and the `e2e` dispatch option: the suite lives on `Manual_scenarios_1`, and `pytest tests/e2e` exits 4 on main, which failed the browser job on every push and every nightly run regardless of results | plan-006 |
 | 2026-08-10 | A test run is traceable to its origin: optional `RUN_LABEL` is appended to the Testoria run name, set per job by CI and by the k8s Jobs, unset locally | plan-006, `06-generated/reporter-map.md` |
 | 2026-08-10 | CI publishes a job summary with pass/fail counts and a direct link to the Testoria run, rendered by a stdlib script rather than a third-party action — no supply-chain dependency for a table | plan-006, `scripts/ci_summary.py` |

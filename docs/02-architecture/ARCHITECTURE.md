@@ -137,6 +137,17 @@ to the Testoria result comment.
 4. Role-based selectors (`[role='dialog']`, `[role='option']`).
 5. Text-based selectors.
 
+**Scope a selector to its view root when the markup is shared.** Several views reuse
+`.page-header h1`, so an unscoped `.page-header h1` on the Projects *detail* page also matches
+the Projects *list* heading. A wait built on it returns instantly against the page you are
+navigating away from — it looks like a passing wait and yields the wrong text. Prefer
+`.project-detail-view .page-header h1`.
+
+**Wait on the element you are about to read, and pick one that proves the state you need.**
+On the project detail view "Back to Projects" renders unconditionally while the `<h1>` sits
+behind `v-if="currentProject"`, so waiting on the button returns a page whose title is still
+empty. That race is invisible locally and reproducible on a CI runner (plan-006).
+
 ---
 
 ## Fixture scopes (summary)
