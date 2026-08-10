@@ -5,6 +5,9 @@ link to the ADR when there is one. Newest first.
 
 | Date | Decision | ADR / link |
 |------|----------|-----------|
+| 2026-08-10 | A Testoria run carries only the cases the session actually selected, so `pass_rate` means something — attaching the full map pinned `-m api` at 23/27 and `-m ui` at 3/27 and skewed every dashboard aggregate that included an automation run | plan-007 |
+| 2026-08-10 | The reporter reports its own failures: result submissions retry then warn by name, the close is verified by reading the run back, and a session-end line states uploaded/dropped counts | plan-007 |
+| 2026-08-10 | Reporter diagnostics are logged rather than printed — pytest replays captured fixture stdout only on failure, hiding them on the green runs where upload confidence is the question | plan-007 |
 | 2026-08-10 | Detail-page readiness waits on the scoped `<h1>` (`.project-detail-view .page-header h1`), not the always-rendered action bar, and `Element.get_text()` now waits like every other accessor instead of returning `""` for an unrendered element | plan-006 follow-up, first CI run |
 | 2026-08-10 | Dropped the `tests/e2e` CI step and the `e2e` dispatch option: the suite lives on `Manual_scenarios_1`, and `pytest tests/e2e` exits 4 on main, which failed the browser job on every push and every nightly run regardless of results | plan-006 |
 | 2026-08-10 | A test run is traceable to its origin: optional `RUN_LABEL` is appended to the Testoria run name, set per job by CI and by the k8s Jobs, unset locally | plan-006, `06-generated/reporter-map.md` |
