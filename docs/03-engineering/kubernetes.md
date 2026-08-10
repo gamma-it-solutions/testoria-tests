@@ -6,6 +6,9 @@ as a one-shot `Job`, as a nightly `CronJob`, and as parallel shards.
 This guide assumes **no prior Kubernetes knowledge**. §1 is the primer; if you already know
 Kubernetes, jump to §3.
 
+For the diagram version — every step from `./scripts/k8s.sh api` to a verdict, on one page — see
+`docs/03-engineering/k8s-run-schema.md`.
+
 Local runs are documented in `docs/00-meta/CONTRIBUTING.md`; the GitHub Actions path is
 `.github/workflows/tests.yml`. Kubernetes is a third execution surface, not a replacement.
 
