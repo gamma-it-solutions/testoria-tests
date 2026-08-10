@@ -19,9 +19,11 @@ COPY . .
 # conftest.py writes reports/{junit,logs,screenshots}/ relative to the project root.
 RUN mkdir -p reports/junit reports/logs reports/screenshots
 
-# ENTRYPOINT/CMD split matters: a Job's `args:` replaces CMD only, so every
-# manifest supplies just pytest flags. Default to the API layer — `-m api` is
-# authoritative because pytest.ini runs with --strict-markers and every test
-# class carries a layer marker.
+# ENTRYPOINT/CMD split: `args:` alone replaces CMD, so a manifest can supply just
+# pytest flags. The k8s Jobs override `command:` as well, because they chain
+# scripts/upload_results.sh after pytest while preserving its exit code — see
+# k8s/job-*.yaml. Default to the API layer: `-m api` is authoritative because
+# pytest.ini runs with --strict-markers and every test class carries a layer
+# marker.
 ENTRYPOINT ["pytest"]
 CMD ["-m", "api", "-v"]
