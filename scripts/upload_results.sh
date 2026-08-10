@@ -36,8 +36,10 @@ if [ -z "$TESTORIA_URL" ]; then
   exit 0
 fi
 if [ ! -f "$XML" ]; then
-  # pytest writes the XML even when tests fail, so a missing file means the
-  # session died before reporting — a collection error, an OOM kill, a timeout.
+  # pytest writes the XML even when tests fail, but only at sessionfinish — so a
+  # missing file means the session never got there: a collection error, an OOM
+  # kill, a timeout. Nothing to recover in that case; the live reporter's
+  # per-test posts are what survive it.
   echo "[testoria-upload] no JUnit XML at $XML — nothing to upload." >&2
   exit 0
 fi

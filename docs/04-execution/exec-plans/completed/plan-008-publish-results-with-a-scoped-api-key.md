@@ -10,14 +10,15 @@
 ## Problem / goal
 
 The live reporter publishes results **during** the pytest session, using the
-admin credentials the suite already holds. Two gaps follow:
+admin credentials the suite already holds. A submit dropped after a non-2xx is
+logged, but the result is gone (`CI #52` uploaded 3 results for 4 passing
+tests) — invisible in a green build.
 
-1. A session killed mid-run — job timeout, `activeDeadlineSeconds`, a cancelled
-   workflow, an OOM kill — leaves its Testoria run `active` with partial results.
-2. A submit dropped after a non-2xx is logged, but the result is gone (`CI #52`
-   uploaded 3 results for 4 passing tests).
-
-Both are invisible in a green build. Publish the JUnit XML pytest writes
+**Correction (2026-08-10):** this plan originally also claimed the backstop
+rescues a session killed mid-run (timeout / OOM / cancellation). It does not.
+pytest writes the JUnit XML in `sessionfinish`, so a SIGKILL leaves no file to
+upload — verified directly. The live reporter is what covers that case, having
+already posted the tests that ran. The two mechanisms cover opposite failures. Publish the JUnit XML pytest writes
 regardless, after the session, using the new `testoria` CLI and an API key that
 is scoped to the automation project and capped at the `tester` role.
 
@@ -74,15 +75,15 @@ the exit code.
 - [x] Script exits 0 with no key, no XML, and no CLI installed
 - [x] k8s wrapper returns pytest's exit code (0/1/2 verified)
 - [x] Both workflow files and both Job manifests parse as valid YAML
-- [ ] **Needs the repo secret**: add `TESTORIA_API_KEY` under Settings → Secrets
-      and variables → Actions before the CI step does anything
-- [ ] **Needs a real CI run** to confirm the upload lands in the reporter's run
+- [x] **Repo secret set** — key `id=4`, scoped to project 44, capped at `tester`
+- [x] **Real CI run confirmed** — run #59 published 33/33 (api) and 4/4 (ui) into
+      the runs the reporter opened; `matched_by` was entirely `automation_id_dotted`
 
 ## Follow-ups
 
 Logged as tech debt rather than done here:
 
 - Retire the `automation_test_cases` map now that `automation_id` matching works
-  (TD-011's remaining half, and TD-010's parametrized-test decision).
+  (TD-011's remaining half). TD-010 is closed — one case per parametrized variant.
 - Decide whether the live reporter should keep its own submit path at all, or
   defer entirely to the post-session upload.

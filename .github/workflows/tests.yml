@@ -120,10 +120,14 @@ jobs:
 
       # Backstop for the in-process live reporter. `if: always()` is the point:
       # it runs when the test step failed, which is exactly when the results
-      # matter. It also repairs the two failure modes the reporter documents —
-      # results dropped after a non-2xx, and runs left `active` by a session that
-      # was killed (job timeout, cancellation, OOM) — because pytest writes the
-      # JUnit XML regardless.
+      # matter. It repairs the failure mode the reporter documents: a result
+      # dropped after a non-2xx is logged and lost, but pytest still writes it to
+      # the JUnit XML at session end, so re-uploading recovers it.
+      #
+      # It does NOT rescue a hard-killed session (job timeout, OOM, cancellation):
+      # pytest writes the XML in sessionfinish, so a SIGKILL leaves no file at all.
+      # The live reporter covers that case instead, by posting per test as it goes.
+      # The two are complementary, not redundant.
       #
       # Uploads into the run the reporter already opened (reports/testoria_run_id.txt)
       # rather than creating a second one. Safe: results upsert on (run, case) and
@@ -205,10 +209,14 @@ jobs:
 
       # Backstop for the in-process live reporter. `if: always()` is the point:
       # it runs when the test step failed, which is exactly when the results
-      # matter. It also repairs the two failure modes the reporter documents —
-      # results dropped after a non-2xx, and runs left `active` by a session that
-      # was killed (job timeout, cancellation, OOM) — because pytest writes the
-      # JUnit XML regardless.
+      # matter. It repairs the failure mode the reporter documents: a result
+      # dropped after a non-2xx is logged and lost, but pytest still writes it to
+      # the JUnit XML at session end, so re-uploading recovers it.
+      #
+      # It does NOT rescue a hard-killed session (job timeout, OOM, cancellation):
+      # pytest writes the XML in sessionfinish, so a SIGKILL leaves no file at all.
+      # The live reporter covers that case instead, by posting per test as it goes.
+      # The two are complementary, not redundant.
       #
       # Uploads into the run the reporter already opened (reports/testoria_run_id.txt)
       # rather than creating a second one. Safe: results upsert on (run, case) and

@@ -56,15 +56,18 @@ the question. `pytest.ini` sets `log_cli=true`, so the logger reaches the termin
 
 ## The CLI backstop (api-testoria plan 050)
 
-The live reporter publishes **during** the session, which leaves two gaps:
+The live reporter publishes **during** the session, so a submit dropped after a
+non-2xx is logged but the result is gone — `CI #52` uploaded 3 results for 4
+passing tests. `scripts/upload_results.sh` recovers exactly that: pytest still
+writes every result to the JUnit XML at session end, so re-uploading fills the
+gaps, using the `testoria` CLI and a scoped API key (`TESTORIA_API_KEY`).
 
-- A session killed mid-run — job timeout, `activeDeadlineSeconds`, cancellation,
-  OOM — leaves its run `active` with partial results.
-- A dropped submit after a non-2xx is logged but the result is gone (`CI #52`
-  uploaded 3 results for 4 passing tests).
-
-`scripts/upload_results.sh` closes both by uploading the JUnit XML pytest writes
-regardless, using the `testoria` CLI and a scoped API key (`TESTORIA_API_KEY`).
+**What it does not cover.** A hard-killed session — job timeout,
+`activeDeadlineSeconds`, OOM, a cancelled workflow — writes **no XML at all**,
+because pytest emits it in `sessionfinish`. Verified: SIGKILL mid-run leaves no
+file. There the *live reporter* is the one that helps, because it has already
+posted the tests that ran. The two mechanisms cover opposite failures; neither
+replaces the other.
 It runs **after** pytest in CI (`if: always()`) and in the k8s Jobs (chained in
 `command:`, preserving pytest's exit code).
 
