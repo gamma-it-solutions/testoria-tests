@@ -28,11 +28,17 @@ spec:
         - name: pytest
           image: testoria-tests:0.1.0
           imagePullPolicy: IfNotPresent
+          # ENTRYPOINT is `pytest`, so the upload is chained here rather than run
+          # as a sidecar: a second container would have to poll for the XML and
+          # could not see when pytest exited. `rc` is preserved and returned, so
+          # the Job's verdict stays the suite's verdict — upload_results.sh never
+          # fails its caller.
+          command: ["/bin/sh", "-c"]
           args:
-            - "-m"
-            - "api"
-            - "-v"
-            - "--junitxml=reports/junit/api.xml"
+            - |
+              pytest -m api -v --junitxml=reports/junit/api.xml; rc=$?
+              scripts/upload_results.sh reports/junit/api.xml "k8s api"
+              exit $rc
           env:
             # Names the Testoria run after what produced it, exactly as CI does.
             - name: RUN_LABEL

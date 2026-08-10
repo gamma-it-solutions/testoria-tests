@@ -8,3 +8,9 @@ Faker==37.1.0
 python-dotenv==1.0.1
 openpyxl==3.1.5
 urllib3==2.2.3
+
+# Publishes results to Testoria (scripts/upload_results.sh, k8s Jobs, CI).
+# Installed from git until the CLI is on PyPI; both repos are public so no
+# credentials are needed. Pinned to a branch, so an image rebuild picks up
+# CLI changes — bump to a tag once one exists.
+testoria-cli @ git+https://github.com/gamma-it-solutions/api-testoria@main#subdirectory=cli

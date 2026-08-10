@@ -13,6 +13,11 @@ name: Tests
 #     FEATURE_ADMIN_USERNAME  admin account username
 #     FEATURE_ADMIN_PASSWORD  admin account password
 #     DEFAULT_PASSWORD        password used for newly created test users
+#     TESTORIA_API_KEY        API key that publishes results (Profile -> API keys,
+#                             or `testoria key create`). Scoped to the automation
+#                             project and capped at the `tester` role, so unlike
+#                             the admin credentials above a leak cannot reach user
+#                             management. Optional: the upload step no-ops without it.
 #
 # RESULTS go to three places (see docs/06-generated/reporter-map.md):
 #   1. Testoria itself — the live reporter opens a run per pytest session and
@@ -61,6 +66,9 @@ env:
   FEATURE_ADMIN_USERNAME: ${{ secrets.FEATURE_ADMIN_USERNAME }}
   FEATURE_ADMIN_PASSWORD: ${{ secrets.FEATURE_ADMIN_PASSWORD }}
   DEFAULT_PASSWORD: ${{ secrets.DEFAULT_PASSWORD }}
+  # Result publishing (see the "Upload results" steps below).
+  TESTORIA_API_KEY: ${{ secrets.TESTORIA_API_KEY }}
+  TESTORIA_URL: ${{ secrets.FEATURE_API_LINK }}
 
 jobs:
   # -------------------------------------------------------------------------
@@ -108,6 +116,21 @@ jobs:
             -v --maxfail=0 \
             --junitxml=reports/junit/api.xml \
             --reruns 1 --reruns-delay 5
+
+
+      # Backstop for the in-process live reporter. `if: always()` is the point:
+      # it runs when the test step failed, which is exactly when the results
+      # matter. It also repairs the two failure modes the reporter documents —
+      # results dropped after a non-2xx, and runs left `active` by a session that
+      # was killed (job timeout, cancellation, OOM) — because pytest writes the
+      # JUnit XML regardless.
+      #
+      # Uploads into the run the reporter already opened (reports/testoria_run_id.txt)
+      # rather than creating a second one. Safe: results upsert on (run, case) and
+      # an unchanged resubmit writes no history row.
+      - name: Upload results to Testoria
+        if: always()
+        run: scripts/upload_results.sh reports/junit/api.xml "CI #${{ github.run_number }} api (${{ github.ref_name }})"
 
       - name: Summarise results
         if: always()
@@ -177,6 +200,21 @@ jobs:
             -v \
             --junitxml=reports/junit/ui.xml \
             --reruns 1 --reruns-delay 5
+
+
+      # Backstop for the in-process live reporter. `if: always()` is the point:
+      # it runs when the test step failed, which is exactly when the results
+      # matter. It also repairs the two failure modes the reporter documents —
+      # results dropped after a non-2xx, and runs left `active` by a session that
+      # was killed (job timeout, cancellation, OOM) — because pytest writes the
+      # JUnit XML regardless.
+      #
+      # Uploads into the run the reporter already opened (reports/testoria_run_id.txt)
+      # rather than creating a second one. Safe: results upsert on (run, case) and
+      # an unchanged resubmit writes no history row.
+      - name: Upload results to Testoria
+        if: always()
+        run: scripts/upload_results.sh reports/junit/ui.xml "CI #${{ github.run_number }} ui (${{ github.ref_name }})"
 
       - name: Summarise results
         if: always()

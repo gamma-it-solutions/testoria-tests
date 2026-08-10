@@ -54,6 +54,35 @@ Diagnostics are **logged**, not printed: pytest captures fixture stdout and repl
 failure, so a `print` is invisible on exactly the green runs where "did my results upload?" is
 the question. `pytest.ini` sets `log_cli=true`, so the logger reaches the terminal.
 
+## The CLI backstop (api-testoria plan 050)
+
+The live reporter publishes **during** the session, which leaves two gaps:
+
+- A session killed mid-run — job timeout, `activeDeadlineSeconds`, cancellation,
+  OOM — leaves its run `active` with partial results.
+- A dropped submit after a non-2xx is logged but the result is gone (`CI #52`
+  uploaded 3 results for 4 passing tests).
+
+`scripts/upload_results.sh` closes both by uploading the JUnit XML pytest writes
+regardless, using the `testoria` CLI and a scoped API key (`TESTORIA_API_KEY`).
+It runs **after** pytest in CI (`if: always()`) and in the k8s Jobs (chained in
+`command:`, preserving pytest's exit code).
+
+It uploads into the run the reporter already opened, read from
+`reports/testoria_run_id.txt` — one run per session, not two. That overlap is
+safe: results upsert on `(run, case)` and an unchanged resubmit writes no history
+row. If the reporter was disabled (stale `StaticData` — TD-011) it creates a run
+from `project_automation.id` instead, so results survive the exact failure the
+reporter warns about.
+
+**It never fails its caller.** A reporting problem must not turn a green suite
+red or a red suite into an infrastructure error; everything is logged and the
+script exits 0. Without `TESTORIA_API_KEY` it prints how to mint one and skips.
+
+Matching is by `automation_id`, which `scripts/seed_test_cases.py` already sets to
+the pytest node ID — so the backstop needs no `automation_test_cases` map. That
+map is still what the *live reporter* uses; retiring it is a separate decision.
+
 ## Where results end up
 
 The reporter is **not** CI-specific — it fires from any pytest session that has credentials and a
@@ -62,7 +91,7 @@ identically; only the run *name* differs.
 
 | Surface | What you get |
 |---|---|
-| Testoria | One run per pytest session, results posted live, failure screenshots attached |
+| Testoria | One run per pytest session, results posted live, failure screenshots attached; the CLI backstop re-uploads the same run from the JUnit XML after the session ends |
 | CI job summary | Pass/fail table + a direct link to the Testoria run (`scripts/ci_summary.py`) |
 | CI artifacts | `reports/` — JUnit XML, per-test logs, screenshots |
 | k8s PVC | The same `reports/`, retrieved with `./scripts/k8s.sh reports` |

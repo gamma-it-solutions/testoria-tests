@@ -33,11 +33,17 @@ spec:
         - name: pytest
           image: testoria-tests:0.1.0
           imagePullPolicy: IfNotPresent
+          # ENTRYPOINT is `pytest`, so the upload is chained here rather than run
+          # as a sidecar: a second container would have to poll for the XML and
+          # could not see when pytest exited. `rc` is preserved and returned, so
+          # the Job's verdict stays the suite's verdict — upload_results.sh never
+          # fails its caller.
+          command: ["/bin/sh", "-c"]
           args:
-            - "-m"
-            - "ui"
-            - "-v"
-            - "--junitxml=reports/junit/ui.xml"
+            - |
+              pytest -m ui -v --junitxml=reports/junit/ui.xml; rc=$?
+              scripts/upload_results.sh reports/junit/ui.xml "k8s ui"
+              exit $rc
           env:
             # A cold Pod's first SPA load (cold Chromium + cold DNS/TLS/CDN) can
             # exceed the 30s default and fail the first UI test with a blank-page

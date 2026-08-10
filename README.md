@@ -58,7 +58,17 @@ against a live, deployed Testoria environment via its REST API and web UI.
      FEATURE_ADMIN_USERNAME=<admin-username>
      FEATURE_ADMIN_PASSWORD=<admin-password>
      DEFAULT_PASSWORD=<default-password-for-new-users>
+     TESTORIA_API_KEY=<api-key-that-publishes-results>
      ```
+   - `TESTORIA_API_KEY` is optional. It publishes results to Testoria and is
+     scoped to the automation project and capped at the `tester` role, so unlike
+     the admin credentials above a leak cannot reach user management. Mint one in
+     the web UI under **Profile → API keys**, or with the CLI:
+     ```bash
+     testoria auth login
+     testoria key create --name testoria-tests-ci --project <automation project id>
+     ```
+     Leave it blank to skip publishing — see `docs/06-generated/reporter-map.md`.
 
 6. **Install Playwright browsers**
    ```bash
