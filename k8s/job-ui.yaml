@@ -47,6 +47,9 @@ spec:
             # Extra Chromium flags; empty by default. See BROWSER_ARGS in k8s/config.env.
             - name: BROWSER_ARGS
               value: ""
+            # Names the Testoria run after what produced it, exactly as CI does.
+            - name: RUN_LABEL
+              value: "k8s ui"
           envFrom:
             - secretRef:
                 name: testoria-credentials

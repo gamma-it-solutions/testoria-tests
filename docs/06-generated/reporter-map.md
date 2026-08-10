@@ -7,9 +7,14 @@ How this suite reports its own results back into Testoria. Synced with `tests/co
 
 1. **Session start** — `testoria_run` reads `static_data.project_automation` (the target
    project) and `static_data.automation_test_cases` (the node-id→case-id map). If either is
-   missing, the reporter **no-ops** and the session proceeds normally.
+   missing the reporter no-ops, but it now says so loudly on stdout
+   (`[testoria-reporter] DISABLED …`) with the command to rebuild the static data — silence used
+   to look identical to success.
 2. It creates a Testoria run (`TestRunBuilder().with_name(...).with_environment(site)`) and
-   attaches all mapped case IDs via `set_run_cases`.
+   attaches all mapped case IDs via `set_run_cases`. The run id and URL are printed
+   (`[testoria-reporter] run <id> — <url>`) **and** written to
+   `reports/testoria_run_id.txt`, which is what `scripts/ci_summary.py` links from the CI job
+   summary.
 3. **Per test** — `pytest_runtest_logreport` fires on the `call` phase, looks up the test's
    node ID in the case map, maps the outcome to `passed` / `failed` / `no_run`, builds a
    comment (captured log + traceback on failure), and submits it via
@@ -19,6 +24,33 @@ How this suite reports its own results back into Testoria. Synced with `tests/co
 4. **On teardown of `browser`** — a full-page screenshot is captured and, if a `result_id`
    exists for the test, uploaded as an attachment.
 5. **Session end** — `testoria_run` closes the run.
+
+## Where results end up
+
+The reporter is **not** CI-specific — it fires from any pytest session that has credentials and a
+valid `StaticData_{SITE}.json`. A laptop run, a GitHub Actions job and a Kubernetes Job all upload
+identically; only the run *name* differs.
+
+| Surface | What you get |
+|---|---|
+| Testoria | One run per pytest session, results posted live, failure screenshots attached |
+| CI job summary | Pass/fail table + a direct link to the Testoria run (`scripts/ci_summary.py`) |
+| CI artifacts | `reports/` — JUnit XML, per-test logs, screenshots |
+| k8s PVC | The same `reports/`, retrieved with `./scripts/k8s.sh reports` |
+
+**One session = one run.** The two CI jobs (api, ui) are separate pytest sessions, so one workflow
+run produces **two** Testoria runs. Worth knowing before adding scheduled runs — they accumulate.
+
+### `RUN_LABEL` — tying a run back to its origin
+
+Optional env var appended to the run name. Unset locally (name unchanged); set by CI and by the
+k8s Jobs:
+
+| Origin | Resulting run name |
+|---|---|
+| Laptop | `Automation Run 2026-08-10 07:41 [FEATURE]` |
+| GitHub Actions | `Automation Run 2026-08-10 10:48 [FEATURE] CI #999 api (main)` |
+| k8s Job | `Automation Run 2026-08-10 07:49 [FEATURE] k8s api` |
 
 ## Configuration (`StaticData_{SITE}.json`)
 

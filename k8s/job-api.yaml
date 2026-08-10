@@ -33,6 +33,10 @@ spec:
             - "api"
             - "-v"
             - "--junitxml=reports/junit/api.xml"
+          env:
+            # Names the Testoria run after what produced it, exactly as CI does.
+            - name: RUN_LABEL
+              value: "k8s api"
           envFrom:
             - secretRef:
                 name: testoria-credentials

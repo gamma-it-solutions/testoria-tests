@@ -145,11 +145,28 @@ def testoria_run(setup: Any) -> Iterator[Optional[int]]:
     case_map: dict = static_data.automation_test_cases
 
     if not project_id or not case_map:
+        # Loud, not silent: a stale StaticData_{SITE}.json (e.g. after the target
+        # database is reset) otherwise drops every result while the suite stays
+        # green and CI looks perfectly healthy. See tech-debt TD-011.
+        print(
+            "\n[testoria-reporter] DISABLED — no Testoria run will be created and "
+            "no results will be uploaded.\n"
+            f"[testoria-reporter]   project_automation.id={project_id!r}, "
+            f"mapped cases={len(case_map)}\n"
+            "[testoria-reporter]   Fix: python -m scripts.setup_automation_project "
+            "&& python -m scripts.seed_test_cases\n",
+            flush=True,
+        )
         yield None
         return
 
     site = os.getenv("ACTUAL_SITE", "FEATURE").upper()
+    # RUN_LABEL ties the Testoria run back to whatever produced it — a CI build, a
+    # k8s Job, a laptop. Optional: unset locally, the name is unchanged.
+    label = os.getenv("RUN_LABEL", "").strip()
     run_name = f"Automation Run {datetime.now().strftime('%Y-%m-%d %H:%M')} [{site}]"
+    if label:
+        run_name = f"{run_name} {label}"
 
     run = (
         TestRunBuilder()
@@ -167,6 +184,17 @@ def testoria_run(setup: Any) -> Iterator[Optional[int]]:
     _reporter["ff_client"] = ff_client
     _reporter["run_id"] = created.id
     _reporter["case_map"] = case_map
+
+    # Publish the run id so any surface can link to it: CI reads this file to build
+    # the step summary, and the printed line makes it greppable in raw job logs.
+    run_url = f"{link.rstrip('/')}/test-runs/{created.id}"
+    print(f"\n[testoria-reporter] run {created.id} — {run_url}\n", flush=True)
+    try:
+        id_file = get_project_directory("reports") / "testoria_run_id.txt"
+        id_file.parent.mkdir(parents=True, exist_ok=True)
+        id_file.write_text(f"{created.id}\n{run_url}\n")
+    except Exception:
+        pass
 
     yield created.id
 

@@ -13,6 +13,13 @@ name: Tests
 #     FEATURE_ADMIN_USERNAME  admin account username
 #     FEATURE_ADMIN_PASSWORD  admin account password
 #     DEFAULT_PASSWORD        password used for newly created test users
+#
+# RESULTS go to three places (see docs/06-generated/reporter-map.md):
+#   1. Testoria itself — the live reporter opens a run per pytest session and
+#      posts every mapped result in real time, with failure screenshots attached.
+#      The link is printed in the log and in the job summary.
+#   2. The job summary — pass/fail counts + the Testoria run link.
+#   3. Build artifacts — JUnit XML, per-test logs, failure screenshots.
 # ---------------------------------------------------------------------------
 
 on:
@@ -34,7 +41,12 @@ on:
           - all
           - api
           - ui
-          - e2e
+      # NOTE: there is no `e2e` option. The standalone tests/e2e suite lives on
+      # the Manual_scenarios_1 branch, not on main. It used to be listed here and
+      # the job ran `pytest tests/e2e` unconditionally, which exits 4 ("file or
+      # directory not found") and failed the browser job on every push and every
+      # nightly run regardless of how the tests did. Re-add both together when
+      # that suite merges.
 
 concurrency:
   # Cancel superseded runs on the same ref to save runner minutes.
@@ -60,6 +72,10 @@ jobs:
     name: API regression
     if: ${{ github.event_name != 'workflow_dispatch' || contains(fromJSON('["all","api"]'), inputs.scope) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Names the Testoria run after the build that produced it.
+      RUN_LABEL: "CI #${{ github.run_number }} api (${{ github.ref_name }})"
     steps:
       - uses: actions/checkout@v4
 
@@ -68,6 +84,20 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
+
+      - name: Check required secrets
+        run: |
+          missing=""
+          for var in FEATURE_LINK FEATURE_API_LINK FEATURE_ADMIN_USERNAME \
+                     FEATURE_ADMIN_PASSWORD DEFAULT_PASSWORD; do
+            [ -z "${!var}" ] && missing="$missing $var"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            echo "Without these the setup fixture fails with a bare 'Login failed for None'."
+            exit 1
+          fi
+          echo "All required secrets are present."
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -79,6 +109,10 @@ jobs:
             --junitxml=reports/junit/api.xml \
             --reruns 1 --reruns-delay 5
 
+      - name: Summarise results
+        if: always()
+        run: python scripts/ci_summary.py reports/junit/api.xml "API regression"
+
       - name: Upload API reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -88,18 +122,21 @@ jobs:
           if-no-files-found: ignore
 
   # -------------------------------------------------------------------------
-  # UI + E2E (browser) — heavier, can be flaky against a live env.
+  # UI (browser) — heavier, can be flaky against a live env.
   # Runs on main pushes, the nightly schedule, and manual dispatch; skipped on
   # PRs by default to keep PR feedback fast (trigger manually when needed).
   # -------------------------------------------------------------------------
-  ui-e2e-tests:
-    name: UI & E2E (browser)
+  ui-tests:
+    name: UI regression (browser)
     if: >-
       ${{ github.event_name == 'push' ||
           github.event_name == 'schedule' ||
           (github.event_name == 'workflow_dispatch' &&
-           contains(fromJSON('["all","ui","e2e"]'), inputs.scope)) }}
+           contains(fromJSON('["all","ui"]'), inputs.scope)) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RUN_LABEL: "CI #${{ github.run_number }} ui (${{ github.ref_name }})"
     steps:
       - uses: actions/checkout@v4
 
@@ -108,6 +145,19 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
+
+      - name: Check required secrets
+        run: |
+          missing=""
+          for var in FEATURE_LINK FEATURE_API_LINK FEATURE_ADMIN_USERNAME \
+                     FEATURE_ADMIN_PASSWORD DEFAULT_PASSWORD; do
+            [ -z "${!var}" ] && missing="$missing $var"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          fi
+          echo "All required secrets are present."
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -121,26 +171,21 @@ jobs:
       - name: Install Playwright browsers
         run: python -m playwright install --with-deps chromium
 
-      - name: Run UI tests (main suite)
-        if: ${{ github.event_name != 'workflow_dispatch' || contains(fromJSON('["all","ui"]'), inputs.scope) }}
+      - name: Run UI tests
         run: |
           pytest -m ui \
             -v \
             --junitxml=reports/junit/ui.xml \
             --reruns 1 --reruns-delay 5
 
-      - name: Run standalone E2E suite
-        if: ${{ github.event_name != 'workflow_dispatch' || contains(fromJSON('["all","e2e"]'), inputs.scope) }}
-        run: |
-          pytest tests/e2e \
-            -v \
-            --junitxml=reports/junit/e2e.xml \
-            --reruns 1 --reruns-delay 5
+      - name: Summarise results
+        if: always()
+        run: python scripts/ci_summary.py reports/junit/ui.xml "UI regression"
 
-      - name: Upload UI/E2E reports (logs + failure screenshots)
+      - name: Upload UI reports (logs + failure screenshots)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reports-ui-e2e
+          name: reports-ui
           path: reports/
           if-no-files-found: ignore
